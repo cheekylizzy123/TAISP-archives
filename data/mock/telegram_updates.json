@@ -1,0 +1,80 @@
+{
+  "ok": true,
+  "result": [
+    {
+      "update_id": 5001,
+      "channel_post": {
+        "message_id": 101,
+        "author_signature": "Sample Author",
+        "chat": {
+          "id": -1000000000001,
+          "title": "Sample Channel",
+          "username": "taisp_sample_channel",
+          "type": "channel"
+        },
+        "date": 1797307200,
+        "text": "🚀 Harbour Robotics Challenge 2027\n\nBuild a small robot that sorts recycling. Teams of 2 to 4, parts provided.\n\nRegister by 22 Jan 2027: https://example.com/harbour-robotics",
+        "entities": [
+          {
+            "offset": 137,
+            "length": 36,
+            "type": "url"
+          }
+        ]
+      }
+    },
+    {
+      "update_id": 5002,
+      "channel_post": {
+        "message_id": 102,
+        "author_signature": "Sample Author",
+        "chat": {
+          "id": -1000000000001,
+          "title": "Sample Channel",
+          "username": "taisp_sample_channel",
+          "type": "channel"
+        },
+        "date": 1797411600,
+        "photo": [
+          {
+            "file_id": "sample",
+            "width": 90,
+            "height": 90
+          }
+        ],
+        "caption": "Data Story Jam\n\nTurn one open dataset into a 3-minute story. First-timers welcome.\nHappening 6 Feb 2027. Sign-up form here.",
+        "caption_entities": [
+          {
+            "offset": 105,
+            "length": 12,
+            "type": "text_link",
+            "url": "https://example.com/data-story-jam"
+          }
+        ]
+      }
+    },
+    {
+      "update_id": 5003,
+      "edited_channel_post": {
+        "message_id": 101,
+        "author_signature": "Sample Author",
+        "chat": {
+          "id": -1000000000001,
+          "title": "Sample Channel",
+          "username": "taisp_sample_channel",
+          "type": "channel"
+        },
+        "date": 1797307200,
+        "text": "🚀 Harbour Robotics Challenge 2027\n\nBuild a small robot that sorts recycling. Teams of 2 to 4, parts provided.\n\nRegister by 29 Jan 2027: https://example.com/harbour-robotics",
+        "entities": [
+          {
+            "offset": 137,
+            "length": 36,
+            "type": "url"
+          }
+        ],
+        "edit_date": 1797415200
+      }
+    }
+  ]
+}

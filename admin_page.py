@@ -2,22 +2,13 @@
 
 Needs admin mode (admin.py: the Admin toggle in the top bar, ADMIN_KEY in .env). Without ADMIN_KEY the page is off.
 """
-import json
-import re
 from datetime import datetime
 
 import streamlit as st
 
 import admin
 import opportunities
-
-
-def _slug(title):
-    base = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:48] or "opportunity"
-    slug, i = base, 2
-    while (opportunities.OPP_DIR / f"{slug}.json").exists():
-        slug, i = f"{base}-{i}", i + 1
-    return slug
+import telegram_feed
 
 
 def show():
@@ -51,10 +42,13 @@ def show():
                 st.error(" ".join(filter(None, ["Add " + ", ".join(missing) + "." if missing else "",
                                                  ("The " + " and ".join(bad) + " should start with https://.") if bad else ""])))
                 return
-            o = {"slug": _slug(title), "kind": kind, "difficulty": difficulty, "title": title.strip(), "details": details.strip(),
+            o = {"kind": kind, "difficulty": difficulty, "title": title.strip(), "details": details.strip(),
                  "tracks": list(picked or []), "closes": closes.isoformat(), "posted": datetime.now().isoformat(timespec="minutes"), "url": url.strip(),
                  "source": "manual", "telegram_post_url": tg.strip()}
-            opportunities.OPP_DIR.mkdir(parents=True, exist_ok=True)
-            (opportunities.OPP_DIR / f"{o['slug']}.json").write_text(json.dumps(o, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+            try:
+                telegram_feed.add_by_hand(o)  # also settles the post's Telegram draft, if there is one
+            except telegram_feed.DraftError as e:
+                st.error(str(e))
+                return
             st.session_state.admin_added = o["title"]
             st.rerun()

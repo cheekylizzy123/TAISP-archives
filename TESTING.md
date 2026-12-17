@@ -144,6 +144,14 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 - [ ] Live mode: submit a repo, delete its exhibit (admin), submit the same repo again → the agent runs again from scratch (log streams, new row in `data/usage.jsonl`), not "cached draft reused".
 - [ ] `?page=trash` lists everything deleted; Restore puts each one back exactly (incl. screenshots and project links). Restoring a reply whose comment is gone says so.
 
+## 21d. Telegram drafts (mock mode, admin on)
+- [ ] `.venv/bin/python scripts/check_telegram.py` says "all Telegram checks OK".
+- [ ] Admin banner → **Telegram drafts** → **Sync now** → "2 new drafts, 1 updated."; the home feed doesn't show them.
+- [ ] Type, difficulty and tracks start empty; Approve without type or difficulty is refused. Edit the title, approve → the card is in the feed with "Open in Telegram ↗".
+- [ ] Reject the other → it leaves the queue and never shows in the feed. Sync now again → "0 new drafts, 0 updated."
+- [ ] **Add to feed** with the link of the approved post → "already in the feed".
+- [ ] Without admin mode, `?page=telegram` shows only "This page is only for admins."
+
 ## 21b. No placeholders
 - [ ] Nowhere in the app (home, Find teammates, gallery, every exhibit in both modes, submit mock drafts) shows "placeholder", "Sample", "[Scholar A]", "Builder 1", "TODO" or "lorem"; the drawn screenshots have no "PLACEHOLDER" stamp.
 - [ ] `.venv/bin/python scripts/check_exhibits.py` says "all exhibits OK".

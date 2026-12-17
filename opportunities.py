@@ -5,9 +5,11 @@
  closes: "YYYY-MM-DD", url, posted (ISO), source: "manual"|"telegram", telegram_post_url}
 """
 import json
+import re
 from datetime import date, datetime
 from urllib.parse import quote
 
+from datalock import LOCK, write_json
 from exhibits import ROOT, TRACKS, norm_tracks  # noqa: F401  (TRACKS: same tag list as exhibits)
 
 OPP_DIR = ROOT / "data" / "opportunities"
@@ -72,6 +74,24 @@ def list_open(today=None):
 
 def get(slug):
     return next((o for o in list_all() if o.get("slug") == slug), None)
+
+
+def save(o):
+    with LOCK:
+        OPP_DIR.mkdir(parents=True, exist_ok=True)
+        write_json(OPP_DIR / f"{o['slug']}.json", o, trailing_newline=True)
+
+
+def add(o):
+    """Save a new opportunity under a free slug made from its title. Returns it with the slug."""
+    base = re.sub(r"[^a-z0-9]+", "-", o["title"].lower()).strip("-")[:48] or "opportunity"
+    with LOCK:
+        slug, i = base, 2
+        while (OPP_DIR / f"{slug}.json").exists():
+            slug, i = f"{base}-{i}", i + 1
+        o = {"slug": slug} | o
+        save(o)
+    return o
 
 
 def closes_label(o):
