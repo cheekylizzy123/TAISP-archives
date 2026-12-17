@@ -1,11 +1,13 @@
-"""Telegram -> opportunity feed. Reads new posts of OUR public channel through a bot and turns each into a DRAFT that
-an admin approves (telegram_page.py). Nothing here reaches the public feed without publish().
+"""Telegram -> opportunity feed. Reads new posts of OUR public channel through a bot. Event posts go straight into the
+feed (AUTO_PUBLISH); anything that looks like an ad is held as a draft for an admin (telegram_page.py), see is_event().
+With AUTO_PUBLISH = False every post waits for an admin.
 
 - Polling only (Bot API getUpdates, no webhook). Telegram keeps updates for ~24 h, so sync at least daily
   (scripts/telegram_sync.py, hourly is best). Reading with an offset makes Telegram forget the older updates, so only ONE
   place may sync with the bot's token.
 - Drafts: one JSON file per post, data/telegram/drafts/<channel>-<message_id>.json, never read by the public pages:
-  {channel, message_id, status, title, details, text, links, deadline, post_url, posted_at, edited_at, slug, sample}
+  {channel, message_id, status, title, details, text, links, deadline, difficulty, tracks, kind, event, post_url, posted_at, edited_at, slug, sample,
+   auto (published without an admin)}
   status: pending (in the queue) | published | rejected | edited (published, then the post was edited upstream).
   Only these fields are kept: no author names or any other user data.
 - data/telegram/state.json: the offset (last update_id + 1), saved only after the drafts are on disk.
@@ -17,6 +19,7 @@ import json
 import logging
 import os
 import re
+import unicodedata
 from datetime import date, datetime, timedelta, timezone
 
 import requests
@@ -32,6 +35,7 @@ log = logging.getLogger("telegram_feed")
 DATA_DIR = ROOT / "data" / "telegram"
 MOCK_FILE = ROOT / "data" / "mock" / "telegram_updates.json"
 MOCK_CHANNEL = "taisp_sample_channel"
+AUTO_PUBLISH = True  # False: every post waits in Telegram drafts for an admin
 TIMEOUT = 10
 SGT = timezone(timedelta(hours=8))
 # After a quiet week Telegram restarts update ids at a random number, so an old offset could skip real posts. By then
@@ -124,8 +128,26 @@ def fetch_updates():
 
 # ---------------------------------------------------------------- parsing a post
 
+def _icon(line):
+    """(leading emoji without variation marks, the rest of the line). The channel starts its lines with one."""
+    n = 0
+    while n < len(line) and unicodedata.category(line[n]) in ("So", "Sk", "Mn", "Cf", "Zs"):
+        n += 1
+    return line[:n].replace("\ufe0f", "").strip(), line[n:].strip()
+
+
+def _fields(text):
+    """The channel's template: {"📅": "submissions Nov 02 - Dec 11, 2026 · ...", "🏷": ..., "": "first plain line"}."""
+    out = {}
+    for line in [x.strip() for x in text.splitlines() if x.strip()][1:]:
+        icon, rest = _icon(line)
+        out.setdefault(icon, rest)
+    return out
+
+
 def _title(text):
     line = next((x.strip() for x in text.splitlines() if x.strip()), "")
+    line = _icon(line)[1] or line
     if len(line) <= 80:
         return line
     cut = line[:79]
@@ -133,9 +155,15 @@ def _title(text):
 
 
 def _details(text):
-    """The first line after the title that says something (not just a link): a starting point for the card's one-liner."""
+    """The card's one-liner: the post's description, or else where / prizes / organiser."""
     lines = [x.strip() for x in text.splitlines() if x.strip()][1:]
-    return next((x[:160] for x in lines if not re.match(r"^https?://\S+$", x)), "")
+    plain = next((x for x in lines if not _icon(x)[0] and not re.match(r"^https?://\S+$", x)), "")
+    if not plain:
+        f = _fields(text)
+        where = re.search(r"📍\s*([^·\n]+)", text)
+        prize = "" if re.match(r"\D*0\s+in prizes", f.get("🏆", "")) else f.get("🏆", "")
+        plain = " · ".join(x for x in (where[1].strip() if where else "", prize, f"by {f['👤']}" if f.get("👤") else "") if x)
+    return plain if len(plain) <= 160 else plain[:159].rsplit(" ", 1)[0] + "…"
 
 
 def _links(msg, text):
@@ -201,6 +229,74 @@ def _deadline(text, posted):
     return found.pop().isoformat() if len(found) == 1 and None not in found else ""
 
 
+_AD_TAG = re.compile(r"#(?:ad|ads|sponsored|advert\w*)\b|\b(?:sponsored (?:post|message)|advertisement|paid (?:partnership|promotion))\b", re.I)
+_AD_WORDS = re.compile(r"\b(?:promo(?:tion)?|discount\w*|coupon|voucher|use code|buy now|order now|shop now|flash sale|limited[- ]time"
+                       r"|special offer|free trial|subscribe|cashback|referral)\b|\d\s?% off", re.I)
+_EVENT_WORDS = re.compile(r"hackathon|\bhack(?:s|fest|sprint)?\b|buildathon|datathon|ideathon|game jam|\bjam\b|\bctf\b|challenge|competition|workshop", re.I)
+
+
+def is_event(text, links):
+    """Event post (True) or ad / other chatter (False). The channel's event posts always have a 📅 line and a link, so that
+    is enough unless the post says it's an ad. Anything else must name an event and a date, and not sound like a sale."""
+    if not links or _AD_TAG.search(text):
+        return False
+    if any(_icon(x.strip())[0] == "📅" for x in text.splitlines()):
+        return True
+    return bool(_EVENT_WORDS.search(text) and any(rx.search(text) for rx, _ in _DATES) and not _AD_WORDS.search(text))
+
+
+def _near(d, m, y, posted):
+    """A date from the template. Without a year: the closest one, if it's around the time of the post."""
+    try:
+        if y:
+            return date(int(y), m, d)
+        found = min((date(posted.year + k, m, d) for k in (-1, 0, 1)), key=lambda x: abs((x - posted).days))
+    except ValueError:
+        return None
+    return found if -60 <= (found - posted).days <= 120 else None
+
+
+_MD = re.compile(rf"\b{_MON}\s+(\d{{1,2}})\b(?:,?\s+(\d{{4}}))?", re.I)
+_DM = re.compile(rf"\b(\d{{1,2}})(?:\s*[–-]\s*\d{{1,2}})?\s+{_MON}(?:,?\s+(\d{{4}}))?", re.I)
+
+
+def _template_deadline(text, posted):
+    """⏰ if there is one; else the end of "📅 submissions ..."; else the (first) day of the event."""
+    f = _fields(text)
+    clock, cal = f.get("⏰", ""), f.get("📅", "").split("·")[0]
+    for part, last in ((clock, False), (cal, "submission" in cal.lower())):
+        short = re.search(rf"{_MON}\s+\d{{1,2}}\s*[–-]\s*(\d{{1,2}}),?\s+(\d{{4}})", part, re.I)  # "Dec 08 - 31, 2026"
+        if short and last:
+            found = _near(int(short[2]), _MONTHS[short[1][:3].lower()], short[3], posted)
+            return found.isoformat() if found else ""
+        hits = [(int(m[2]), m[1], m[3]) for m in _MD.finditer(part)] or [(int(m[1]), m[2], m[3]) for m in _DM.finditer(part)]
+        if hits:
+            d, mon, y = hits[-1 if last else 0]
+            y = y or next((h[2] for h in hits if h[2]), None)  # "Nov 6 - Nov 8, 2026": the year is only said once
+            found = _near(d, _MONTHS[mon[:3].lower()], y, posted)
+            return found.isoformat() if found else ""
+    return ""
+
+
+def _difficulty(text):
+    """Only what the post says: 🌱 Beginner friendly, ⚡ Some experience helpful. Else "" (the card shows no badge)."""
+    f = _fields(text)
+    if "🌱" in f or re.search(r"no (?:prior )?experience (?:is )?(?:required|needed)", text, re.I):
+        return "Beginner-friendly"
+    return "Experienced" if "⚡" in f else ""
+
+
+_TAGS = {"machine learning/ai": "AI/ML", "databases": "Data", "data": "Data", "cybersecurity": "Cybersecurity", "iot": "Hardware/IoT",
+         "robotic process automation": "AI/ML", "robotics": "Hardware/IoT", "hardware": "Hardware/IoT", "web": "Web/App", "mobile": "Web/App",
+         "education": "Education", "health": "Health", "sustainability": "Sustainability", "environment": "Sustainability"}
+
+
+def _tracks(text):
+    """The 🏷 tags that match one of our tracks."""
+    names = [x.strip().lower() for x in _fields(text).get("🏷", "").split(",")]
+    return list(dict.fromkeys(_TAGS[n] for n in names if n in _TAGS))
+
+
 def parse_post(msg):
     """A draft's content from a channel post, or None if it has no text (a lone photo, "pinned a message"...)."""
     text = (msg.get("text") or msg.get("caption") or "").strip("\n")
@@ -209,8 +305,11 @@ def parse_post(msg):
     posted = datetime.fromtimestamp(msg["date"], timezone.utc)
     name = msg["chat"]["username"]
     raw = msg.get("text") or msg.get("caption")  # entity offsets refer to the untrimmed text
+    links, day = _links(msg, raw), posted.astimezone(SGT).date()
     return {"channel": name.lower(), "message_id": int(msg["message_id"]), "title": _title(text), "details": _details(text),
-            "text": text, "links": _links(msg, raw), "deadline": _deadline(text, posted.astimezone(SGT).date()),
+            "text": text, "links": links,
+            "deadline": _template_deadline(text, day) or _deadline(text, day), "difficulty": _difficulty(text), "tracks": _tracks(text),
+            "kind": "TAISP Event" if re.search(r"\btaisp\b", text, re.I) else "External", "event": is_event(text, links),
             "post_url": f"https://t.me/{name}/{int(msg['message_id'])}", "posted_at": posted.isoformat(),
             "edited_at": datetime.fromtimestamp(msg["edit_date"], timezone.utc).isoformat() if msg.get("edit_date") else ""}
 
@@ -247,8 +346,27 @@ def feed_item(ref):
     return next((o for o in opportunities.list_all() if ref and post_ref(o.get("telegram_post_url")) == ref), None)
 
 
+def _card(d):
+    """The feed card of an automatically published post."""
+    return {"kind": d["kind"], "difficulty": d["difficulty"], "title": d["title"], "details": d["details"], "tracks": d["tracks"],
+            "closes": d["deadline"], "url": (d["links"] or [""])[0]}
+
+
+def _new_card(d, fields):
+    """Add a draft to the feed; returns the card's slug."""
+    posted = datetime.fromisoformat(d["posted_at"]).astimezone().replace(tzinfo=None)  # the feed uses local time
+    return opportunities.add(fields | {"posted": posted.isoformat(timespec="minutes"), "source": "telegram",
+                                       "telegram_post_url": d["post_url"]})["slug"]
+
+
+def _auto(d):
+    """Publish a new or still pending event post by itself. Returns what happened."""
+    _save(d | {"status": "published", "slug": _new_card(d, _card(d)), "auto": True})
+    return "published"
+
+
 def _apply(update):
-    """Store one update. Returns "new", "updated" or None (ignored)."""
+    """Store one update. Returns "published", "held" (a draft for the admin), "updated" or None (ignored)."""
     edit = "edited_channel_post" in update
     msg = update.get("edited_channel_post") or update.get("channel_post") or {}
     if not channel() or str((msg.get("chat") or {}).get("username", "")).lower() != channel():
@@ -262,25 +380,36 @@ def _apply(update):
         if live and not edit:  # already added by hand with its link
             _save(post | {"status": "published", "slug": live["slug"], "sample": use_mock()})
             return None
-        _save(post | {"status": "edited" if live else "pending", "slug": live["slug"] if live else "", "sample": use_mock()})
-        return "updated" if live else "new"
+        d = post | {"status": "edited" if live else "pending", "slug": live["slug"] if live else "", "sample": use_mock()}
+        if AUTO_PUBLISH and post["event"] and not live:
+            return _auto(d)
+        _save(d)
+        return "updated" if live else "held"
     if not edit or old["status"] == "rejected":
         return None
     if old["status"] == "pending":
+        if AUTO_PUBLISH and post["event"] and not old["event"]:  # held before, the edit made it an event post
+            return _auto(old | post)
         _save(old | post)
         return "updated"
     if not live:  # published, then deleted from the feed: nothing to review
         return None
-    _save(old | post | {"status": "edited"})  # the feed card itself is not touched
+    if AUTO_PUBLISH and old.get("auto") and old["status"] == "published" and post["event"]:
+        was = _card(old)
+        if all(live.get(k) == v for k, v in was.items()):  # nobody changed the card since, so it follows the post
+            opportunities.save(live | _card(post))
+            _save(old | post)
+            return "updated"
+    _save(old | post | {"status": "edited"})  # an admin decides; the feed card itself is not touched
     return "updated"
 
 
 def sync():
-    """Read new posts into drafts. Returns {"new": n, "updated": n, "error": message or None}."""
+    """Read new posts into drafts. Returns {"published": n, "held": n, "updated": n, "error": message or None}."""
     updates, error = _fetch()
     if error:
         log.warning("Telegram sync: %s", error)
-    out = {"new": 0, "updated": 0, "error": error}
+    out = {"published": 0, "held": 0, "updated": 0, "error": error}
     if not updates:
         return out
     with _locked():
@@ -297,6 +426,10 @@ def sync():
                 out[what] += 1
         _save_offset(max([u["update_id"] + 1 for u in updates] + [done or 0]))
     return out
+
+
+def summary(r):
+    return f"{r['published']} published, {r['held']} held as drafts, {r['updated']} updated"
 
 
 def queue():
@@ -335,10 +468,8 @@ def publish(d, fields):
         elif live:
             raise DraftError("This post is already in the feed.")
         else:
-            posted = datetime.fromisoformat(now["posted_at"]).astimezone().replace(tzinfo=None)  # the feed uses local time
-            slug = opportunities.add(fields | {"posted": posted.isoformat(timespec="minutes"), "source": "telegram",
-                                               "telegram_post_url": now["post_url"]})["slug"]
-        _save(now | {"status": "published", "slug": slug})
+            slug = _new_card(now, fields)
+        _save(now | {"status": "published", "slug": slug, "auto": False})
 
 
 def dismiss(d):

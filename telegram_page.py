@@ -1,4 +1,5 @@
-"""Admin mode only (?page=telegram): the "Telegram drafts" queue. Approve puts a post in the feed, Reject hides it."""
+"""Admin mode only (?page=telegram): "Telegram drafts", the posts that weren't published by themselves (they look like ads,
+or were edited after an admin changed the card). Approve puts a post in the feed, Reject hides it."""
 from datetime import date
 
 import streamlit as st
@@ -41,6 +42,8 @@ def _draft(d):
         if edited:
             st.markdown("**Edited upstream.** This post is already in the feed and was edited in Telegram since. "
                         "The fields show the feed card; nothing changes until you update it.")
+        elif not d.get("event"):
+            st.markdown("**Looks like an ad**, so it wasn't published. Approve it if it's a real event.")
         left, right = st.columns(2, gap="large")
         left.html(_post_html(d))
         with right, st.form(k, border=False):
@@ -49,7 +52,7 @@ def _draft(d):
             details = st.text_input("One-line details", have["details"], max_chars=160)
             a, b = st.columns(2)
             closes = a.date_input("Deadline", date.fromisoformat(have["closes"]) if have["closes"] else None,
-                                  help="Leave empty if there is none: the card then stays until you delete it.")
+                                  help="Leave empty if there is none: the card then stays for 60 days after the post.")
             url = b.text_input("Link", have["url"], max_chars=300)
             if len(d["links"]) > 1:
                 st.caption("Links in the post: " + " · ".join(f"`{x.replace('`', '')}`" for x in d["links"]))
@@ -91,8 +94,9 @@ def show():
         if r["error"]:
             st.session_state.tg_error = f"The sync didn't work: {r['error']}."
             st.rerun()
-        _done(f"{r['new']} new drafts, {r['updated']} updated.")
-    st.caption("New posts from the Telegram channel wait here. Nothing shows in the opportunity feed until you approve it."
+        _done(tf.summary(r) + ".")
+    st.caption(("Event posts from the Telegram channel go straight into the opportunity feed. Posts that look like ads wait here."
+                if tf.AUTO_PUBLISH else "New posts from the Telegram channel wait here. Nothing shows in the feed until you approve it.")
                + (" Mock mode: Sync now loads sample posts." if tf.use_mock() else ""))
     flash, error = st.session_state.pop("tg_flash", None), st.session_state.pop("tg_error", None)
     if flash:

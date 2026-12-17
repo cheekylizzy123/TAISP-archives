@@ -6,7 +6,7 @@
 """
 import json
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from urllib.parse import quote
 
 from datalock import LOCK, write_json
@@ -68,7 +68,8 @@ def list_all():
 def list_open(today=None):
     """Not yet closed, soonest closing first (no closing date = last)."""
     today = today or date.today()
-    items = [o for o in list_all() if (_closes(o) is None or _closes(o) >= today)]
+    old = (today - timedelta(days=60)).isoformat()  # a Telegram post without a clear deadline leaves after 60 days
+    items = [o for o in list_all() if (_closes(o) >= today if _closes(o) else o.get("source") != "telegram" or o.get("posted", "") >= old)]
     return sorted(items, key=lambda o: (_closes(o) is None, _closes(o) or date.max, o.get("title", "")))
 
 

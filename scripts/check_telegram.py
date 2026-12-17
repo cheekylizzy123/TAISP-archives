@@ -24,6 +24,7 @@ tmp = Path(tempfile.mkdtemp())
 tf.DATA_DIR, opportunities.OPP_DIR = tmp / "telegram", tmp / "opportunities"
 C = tf.MOCK_CHANNEL
 SAMPLE = json.loads(tf.MOCK_FILE.read_text(encoding="utf-8"))["result"]
+tf.AUTO_PUBLISH = False  # first the queue with every post held, automatic publishing further down
 FIELDS = {"kind": "External", "difficulty": "Advanced", "tracks": [], "details": "x", "closes": "2099-01-01", "url": ""}
 failed = 0
 
@@ -48,25 +49,25 @@ def update(n, base, kind="channel_post", **changes):
 real_fetch = tf._fetch
 r = tf.sync()
 one, two = tf._load(C, 101), tf._load(C, 102)
-check("sample sync: 2 new drafts, 1 updated", (r["new"], r["updated"]) == (2, 1))
-check("title = first line", one["title"] == "🚀 Harbour Robotics Challenge 2027" and two["title"] == "Data Story Jam")
-check("links: url after an emoji, text_link in a caption",
+check("sample sync: 3 held, 1 updated", (r["published"], r["held"], r["updated"]) == (0, 3, 1))
+check("title = first line", one["title"] == "Harbour Robotics Challenge 2027" and two["title"] == "Data Story Jam")
+check("links after emojis, in a text and in a caption",
       one["links"] == ["https://example.com/harbour-robotics"] and two["links"] == ["https://example.com/data-story-jam"])
 check("post_url", one["post_url"] == f"https://t.me/{C}/101")
 check("the edit updated the pending draft's deadline", one["deadline"] == "2027-01-29" and one["status"] == "pending")
-check("an event date is not taken as the deadline", two["deadline"] == "")
+check("no deadline line: the event day", two["deadline"] == "2027-02-06")
 check("no author or chat data stored", "Sample Author" not in json.dumps(one) + json.dumps(two) and "chat" not in one)
 check("nothing in the public feed before approval", opportunities.list_all() == [])
-check("second sync finds nothing (offset)", tf.sync() == {"new": 0, "updated": 0, "error": None})
+check("second sync finds nothing (offset)", tf.sync() == {"published": 0, "held": 0, "updated": 0, "error": None})
 
 r = feed(update(6001, SAMPLE[0]))
-check("same message_id again: no duplicate", r["new"] == 0 and len(tf.queue()) == 2)
+check("same message_id again: no duplicate", r["held"] == 0 and len(tf.queue()) == 3)
 other = {"id": 1, "username": "another_channel", "type": "channel"}
 r = feed(update(6002, SAMPLE[0], message_id=900, chat=other), update(6003, SAMPLE[0], message_id=901, chat={"id": 2, "type": "channel"}))
-check("posts from other channels ignored", (r["new"], r["updated"]) == (0, 0) and len(tf.queue()) == 2)
-r = feed({"update_id": 6004, "channel_post": {"message_id": 103}}, update(6005, SAMPLE[0], message_id=104, date="?"),
+check("posts from other channels ignored", (r["held"], r["updated"]) == (0, 0) and len(tf.queue()) == 3)
+r = feed({"update_id": 6004, "channel_post": {"message_id": 133}}, update(6005, SAMPLE[0], message_id=104, date="?"),
          update(6006, SAMPLE[0], message_id=105))
-check("an unreadable post doesn't block the next one", r["new"] == 1 and tf._load(C, 105))
+check("an unreadable post doesn't block the next one", r["held"] == 1 and tf._load(C, 105))
 
 tf.publish(one, FIELDS | {"title": "Robotics"})
 check("approve publishes it, with the post link", [o["telegram_post_url"] for o in opportunities.list_open()] == [one["post_url"]])
@@ -76,6 +77,7 @@ check("edit after publishing: flagged, feed card unchanged",
 tf.dismiss(tf._load(C, 101))
 check("keep as it is: leaves the queue, stays in the feed", tf._load(C, 101)["status"] == "published" and len(opportunities.list_all()) == 1)
 tf.dismiss(two)
+tf.dismiss(tf._load(C, 103))
 feed(update(6008, SAMPLE[1], "edited_channel_post", caption="New caption", edit_date=1797600000))
 check("rejected stays rejected after an edit", tf._load(C, 102)["status"] == "rejected")
 feed(update(6009, SAMPLE[0], "edited_channel_post", message_id=105, text="Fresh text", entities=[], edit_date=1797600000))
@@ -94,7 +96,7 @@ except tf.DraftError:
     check("pasting it again is refused", True)
 tf.add_by_hand(FIELDS | {"title": "Pasted first", "telegram_post_url": f"https://t.me/{C}/106"})
 r = feed(update(6010, SAMPLE[0], message_id=106))
-check("a post pasted before the sync gets no draft", r["new"] == 0 and tf.queue() == [])
+check("a post pasted before the sync gets no draft", r["held"] == 0 and tf.queue() == [])
 
 P = date(2026, 12, 17)
 for text, want in [("Deadline: 12 Jan 2027", "2027-01-12"), ("Applications close on January 5th", "2027-01-05"),
@@ -102,6 +104,34 @@ for text, want in [("Deadline: 12 Jan 2027", "2027-01-12"), ("Applications close
                    ("Hackathon on 12 Jan 2027", ""), ("Deadline extended from 12 Jan to 19 Jan", ""),
                    ("Deadline: 12 Nov 2026", ""), ("Closes 10-12 Jan", ""), ("Closes soon", ""), ("Deadline 31 Feb 2027", "")]:
     check(f"deadline: {text!r} -> {want or 'empty'}", tf._deadline(text, P) == want)
+
+# Automatic publishing, from an empty folder
+tf.AUTO_PUBLISH, tf.DATA_DIR, opportunities.OPP_DIR = True, tmp / "auto", tmp / "auto-opps"
+r = feed(*SAMPLE)
+cards = {o["title"]: o for o in opportunities.list_all()}
+check("auto: 2 events published, the ad held, 1 updated", (r["published"], r["held"], r["updated"]) == (2, 1, 1))
+check("auto: the ad is not in the feed, only in the queue", set(cards) == {"Harbour Robotics Challenge 2027", "Data Story Jam"}
+      and [d["message_id"] for d in tf.queue()] == [103])
+robot = cards["Harbour Robotics Challenge 2027"]
+check("auto: the post's edit reached the card", robot["closes"] == "2027-01-29")
+check("auto: level, tracks and details come from the post", (robot["difficulty"], robot["tracks"], robot["details"], robot["kind"]) ==
+      ("Experienced", ["Hardware/IoT", "AI/ML"], "Build a small robot that sorts recycling.", "External"))
+check("auto: without a description, where and who", cards["Data Story Jam"]["details"] == "Singapore · by Sample Organiser")
+opportunities.save(robot | {"title": "Changed by an admin"})
+feed(update(7001, SAMPLE[3], "edited_channel_post", edit_date=1797600000, text=SAMPLE[0]["channel_post"]["text"]))
+check("auto: a card an admin changed is flagged, not overwritten", opportunities.get(robot["slug"])["title"] == "Changed by an admin"
+      and tf._load(C, 101)["status"] == "edited")
+L = ["https://example.com"]
+for text, want in [("Hack Day\n📅 Sat Jan 9 · 📍 NTU", True), ("Campus Hackathon on 9 Jan 2027, sign up!", True),
+                   ("Hack Day\n📅 Sat Jan 9\nPrizes include a 20% off voucher", True), ("Hack Day #ad\n📅 Sat Jan 9", False),
+                   ("Sponsored post\n📅 Sat Jan 9", False), ("Win every hackathon! Our course is 50% off until 9 Jan 2027", False),
+                   ("Happy new year everyone", False), ("New phone out 9 Jan 2027", False)]:
+    check(f"event or ad: {text!r} -> {'event' if want else 'held'}", tf.is_event(text, L) == want)
+check("no link: held", not tf.is_event("Hack Day\n📅 Sat Jan 9", []))
+for cal, want in [("📅 submissions Dec 08 - 31, 2026 · 📍 Online", "2026-12-31"), ("📅 submissions Dec 01, 2026 - Jan 25, 2027", "2027-01-25"),
+                  ("📅 Jan 6 - Jan 8, 2027", "2027-01-06"), ("📅 Thu Dec 10, 7:00 PM", "2026-12-10"), ("📅 4–5 January 2027", "2027-01-04"),
+                  ("📅 Proposal submission: 29 May–12 June", ""), ("📅 Dec 1 - 31, 2026\n⏰ submissions due Dec 20, 2026 @ 11:45pm PST", "2026-12-20")]:
+    check(f"dates: {cal!r} -> {want or 'empty'}", tf._template_deadline("T\n" + cal, P) == want)
 
 # Live mode with a fake token: a failed request must not crash, or leak the token.
 os.environ.update(USE_MOCK="false", TELEGRAM_BOT_TOKEN="123:FAKE-SECRET", TELEGRAM_CHANNEL="https://t.me/My_Channel")

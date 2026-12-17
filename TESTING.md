@@ -146,10 +146,9 @@ Needs internet (the check is one unauthenticated GitHub call). Works in mock mod
 
 ## 21d. Telegram drafts (mock mode, admin on)
 - [ ] `.venv/bin/python scripts/check_telegram.py` says "all Telegram checks OK".
-- [ ] Admin banner → **Telegram drafts** → **Sync now** → "2 new drafts, 1 updated."; the home feed doesn't show them.
-- [ ] Type, difficulty and tracks start empty; Approve without type or difficulty is refused. Edit the title, approve → the card is in the feed with "Open in Telegram ↗".
-- [ ] Reject the other → it leaves the queue and never shows in the feed. Sync now again → "0 new drafts, 0 updated."
-- [ ] **Add to feed** with the link of the approved post → "already in the feed".
+- [ ] Admin banner → **Telegram drafts** → **Sync now** → "2 published, 1 held as drafts, 1 updated."; Home shows both events with "Open in Telegram ↗" (Harbour Robotics closes 29 Jan), not the laptop-stand ad.
+- [ ] The ad waits in the queue as "Looks like an ad". Approve without type or difficulty is refused; Reject removes it for good. Sync now again → all zeros.
+- [ ] **Add to feed** with the link of a published Telegram post → "already in the feed".
 - [ ] Without admin mode, `?page=telegram` shows only "This page is only for admins."
 
 ## 21b. No placeholders

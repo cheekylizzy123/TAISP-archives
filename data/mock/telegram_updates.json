@@ -13,10 +13,10 @@
           "type": "channel"
         },
         "date": 1797307200,
-        "text": "🚀 Harbour Robotics Challenge 2027\n\nBuild a small robot that sorts recycling. Teams of 2 to 4, parts provided.\n\nRegister by 22 Jan 2027: https://example.com/harbour-robotics",
+        "text": "🛠 Harbour Robotics Challenge 2027\n\n📅 submissions Dec 14, 2026 - Jan 22, 2027 · ⏳ about 1 month left · 📍 Online\n⚡ Some experience helpful\n⏰ Jan 22, 2027 @ 5:00pm SGT\n👤 Sample Organiser\n🏆 $1,000 in prizes\n🏷 IoT, Machine Learning/AI\nBuild a small robot that sorts recycling.\n🔗 https://example.com/harbour-robotics",
         "entities": [
           {
-            "offset": 137,
+            "offset": 281,
             "length": 36,
             "type": "url"
           }
@@ -42,19 +42,40 @@
             "height": 90
           }
         ],
-        "caption": "Data Story Jam\n\nTurn one open dataset into a 3-minute story. First-timers welcome.\nHappening 6 Feb 2027. Sign-up form here.",
+        "caption": "🛠 Data Story Jam\n\n📅 Sat Feb 6, 2:00 PM · 📍 Singapore\n🌱 Beginner friendly\n👤 Sample Organiser\n🔗 https://example.com/data-story-jam",
         "caption_entities": [
           {
-            "offset": 105,
-            "length": 12,
-            "type": "text_link",
-            "url": "https://example.com/data-story-jam"
+            "offset": 100,
+            "length": 34,
+            "type": "url"
           }
         ]
       }
     },
     {
       "update_id": 5003,
+      "channel_post": {
+        "message_id": 103,
+        "author_signature": "Sample Author",
+        "chat": {
+          "id": -1000000000001,
+          "title": "Sample Channel",
+          "username": "taisp_sample_channel",
+          "type": "channel"
+        },
+        "date": 1797397200,
+        "text": "🔥 Laptop stands 30% off!\n\nUse code SAMPLE before 31 Dec 2026.\nhttps://example.com/shop",
+        "entities": [
+          {
+            "offset": 63,
+            "length": 24,
+            "type": "url"
+          }
+        ]
+      }
+    },
+    {
+      "update_id": 5004,
       "edited_channel_post": {
         "message_id": 101,
         "author_signature": "Sample Author",
@@ -65,10 +86,10 @@
           "type": "channel"
         },
         "date": 1797307200,
-        "text": "🚀 Harbour Robotics Challenge 2027\n\nBuild a small robot that sorts recycling. Teams of 2 to 4, parts provided.\n\nRegister by 29 Jan 2027: https://example.com/harbour-robotics",
+        "text": "🛠 Harbour Robotics Challenge 2027\n\n📅 submissions Dec 14, 2026 - Jan 29, 2027 · ⏳ about 1 month left · 📍 Online\n⚡ Some experience helpful\n⏰ Jan 29, 2027 @ 5:00pm SGT\n👤 Sample Organiser\n🏆 $1,000 in prizes\n🏷 IoT, Machine Learning/AI\nBuild a small robot that sorts recycling.\n🔗 https://example.com/harbour-robotics",
         "entities": [
           {
-            "offset": 137,
+            "offset": 281,
             "length": 36,
             "type": "url"
           }
