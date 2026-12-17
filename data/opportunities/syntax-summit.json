@@ -1,0 +1,15 @@
+{
+  "slug": "syntax-summit",
+  "kind": "External",
+  "difficulty": "",
+  "title": "Syntax Summit",
+  "details": "Participants create projects during the hackathon period that will be evaluated on innovation and originality, language design, and technical implementation.…",
+  "tracks": [
+    "AI/ML"
+  ],
+  "closes": "2027-01-14",
+  "url": "https://syntax-summit.devpost.com/",
+  "posted": "2026-10-21T15:27",
+  "source": "telegram",
+  "telegram_post_url": "https://t.me/EventSonar/163"
+}

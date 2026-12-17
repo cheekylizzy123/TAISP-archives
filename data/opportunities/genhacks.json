@@ -1,0 +1,16 @@
+{
+  "slug": "genhacks",
+  "kind": "External",
+  "difficulty": "Beginner-friendly",
+  "title": "GenHacks",
+  "details": "Participants create a project from scratch after the hackathon begins. Open-source libraries, APIs, templates, and AI tools are allowed if listed in the…",
+  "tracks": [
+    "Hardware/IoT",
+    "AI/ML"
+  ],
+  "closes": "2026-12-26",
+  "url": "https://genhacks-open.devpost.com/",
+  "posted": "2026-11-17T01:21",
+  "source": "telegram",
+  "telegram_post_url": "https://t.me/EventSonar/194"
+}

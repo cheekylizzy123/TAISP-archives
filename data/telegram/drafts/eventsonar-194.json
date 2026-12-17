@@ -1,0 +1,25 @@
+{
+  "channel": "eventsonar",
+  "message_id": 194,
+  "title": "GenHacks",
+  "details": "Participants create a project from scratch after the hackathon begins. Open-source libraries, APIs, templates, and AI tools are allowed if listed in the…",
+  "text": "🛠 GenHacks\n\n📅 submissions Nov 01 - Dec 26, 2026 · ⏳ about 1 month left · 📍 Online\n🌱 Beginner friendly\n⏰ Dec 26, 2026 @ 12:00am EST\n👤 Shail & Sharaf\n🏆 $CAD 1,050 in prizes\n👥 solo or teams of any size\n🏷 Beginner Friendly, IoT, Machine Learning/AI\nParticipants create a project from scratch after the hackathon begins. Open-source libraries, APIs, templates, and AI tools are allowed if listed in the project description. Projects are judged within tracks and overall for top 3 winners.\n🔗 https://genhacks-open.devpost.com/",
+  "links": [
+    "https://genhacks-open.devpost.com/"
+  ],
+  "deadline": "2026-12-26",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "Hardware/IoT",
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/194",
+  "posted_at": "2026-11-16T17:21:23+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "genhacks",
+  "sample": false,
+  "auto": true
+}

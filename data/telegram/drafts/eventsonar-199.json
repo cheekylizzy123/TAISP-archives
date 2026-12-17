@@ -1,0 +1,25 @@
+{
+  "channel": "eventsonar",
+  "message_id": 199,
+  "title": "Build with AI - Pico Space Program",
+  "details": "Participants build spatial design and development applications using AI agents and the PICO CLI. The hackathon has 30+ prize categories across various…",
+  "text": "🛠 Build with AI - Pico Space Program\n\n📅 submissions Nov 18, 2026 - Feb 01, 2027 · ⏳ 2 months left · 📍 Online\n⏰ Feb 1, 2027 @ 12:00pm PST\n👤 XR Bootcamp\n🏆 $50,000 in prizes\n👥 individuals or teams\n🏷 AR/VR, Machine Learning/AI, Web\nParticipants build spatial design and development applications using AI agents and the PICO CLI. The hackathon has 30+ prize categories across various challenges.\n🔗 https://pico-space-program.devpost.com/",
+  "links": [
+    "https://pico-space-program.devpost.com/"
+  ],
+  "deadline": "2027-02-01",
+  "difficulty": "",
+  "tracks": [
+    "AI/ML",
+    "Web/App"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/199",
+  "posted_at": "2026-11-22T06:30:33+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "build-with-ai-pico-space-program",
+  "sample": false,
+  "auto": true
+}
