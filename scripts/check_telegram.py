@@ -122,7 +122,7 @@ feed(update(7001, SAMPLE[3], "edited_channel_post", edit_date=1797600000, text=S
 check("auto: a card an admin changed is flagged, not overwritten", opportunities.get(robot["slug"])["title"] == "Changed by an admin"
       and tf._load(C, 101)["status"] == "edited")
 L = ["https://example.com"]
-for text, want in [("Hack Day\n📅 Sat Jan 9 · 📍 NTU", True), ("Campus Hackathon on 9 Jan 2027, sign up!", True),
+for text, want in [("Hack Day\n📅 Sat Jan 9 · 📍 NTU", True), ("Hack Day\n📆 When: 9–10 January", True), ("Campus Hackathon on 9 Jan 2027, sign up!", True),
                    ("Hack Day\n📅 Sat Jan 9\nPrizes include a 20% off voucher", True), ("Hack Day #ad\n📅 Sat Jan 9", False),
                    ("Sponsored post\n📅 Sat Jan 9", False), ("Win every hackathon! Our course is 50% off until 9 Jan 2027", False),
                    ("Happy new year everyone", False), ("New phone out 9 Jan 2027", False)]:

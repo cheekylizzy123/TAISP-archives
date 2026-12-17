@@ -133,7 +133,8 @@ def _icon(line):
     n = 0
     while n < len(line) and unicodedata.category(line[n]) in ("So", "Sk", "Mn", "Cf", "Zs"):
         n += 1
-    return line[:n].replace("\ufe0f", "").strip(), line[n:].strip()
+    icon = line[:n].replace("\ufe0f", "").strip()
+    return "📅" if icon in ("📆", "🗓") else icon, line[n:].strip()
 
 
 def _fields(text):
