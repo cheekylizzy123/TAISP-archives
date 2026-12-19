@@ -143,7 +143,7 @@ Good to know: the hosted app's files reset whenever it restarts or wakes from sl
 | `data/cache/` | The agent's cached drafts and the source files it read |
 
 ### Scripts
-- `.venv/bin/python scripts/telegram_sync.py`: adds new Telegram event posts to the feed (run hourly, at least daily).
+- `.venv/bin/python scripts/telegram_sync.py`: adds new Telegram event posts to the feed. On GitHub it runs hourly by itself (`.github/workflows/telegram-sync.yml`, once it's on `main`), committing new posts so the hosted app updates.
 - `.venv/bin/python scripts/check_telegram.py`: checks the Telegram feed with sample posts.
 - `.venv/bin/python scripts/check_exhibits.py`: checks every exhibit (code line references, pin positions, images, comment tags).
 - `.venv/bin/python scripts/make_screenshots.py`: redraws the images mock mode uses (`data/mock/`).
