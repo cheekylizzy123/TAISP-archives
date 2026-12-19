@@ -78,7 +78,7 @@ All settings live in **`.env`** (copied from `.env.example`, which explains each
 | `GITHUB_TOKEN` | Optional. Raises GitHub's limit from 60 to 5,000 requests/hour for reading repos | [github.com/settings/tokens](https://github.com/settings/tokens) → Fine-grained token, read-only access to public repositories, no other permissions |
 | `USE_MOCK` | `true` = mock mode (default, free). `false` = live mode | |
 | `ADMIN_KEY` | Optional. Turns on admin mode. Use a long random secret, e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` | |
-| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHANNEL` | Optional. Adds the channel's event posts to the opportunity feed (likely ads are held). Sync with **Sync now** or `scripts/telegram_sync.py`, from one place only | [@BotFather](https://t.me/BotFather); the bot must be an admin of the channel. Channel = its username |
+| `TELEGRAM_CHANNEL` | Optional. The public Telegram channel whose event posts go into the opportunity feed (likely ads are held). The sync reads its public page, no token needed | The channel's username, e.g. `@EventSonar` |
 
 To go live:
 1. Paste your Claude key after `ANTHROPIC_API_KEY=` (and optionally your GitHub token).

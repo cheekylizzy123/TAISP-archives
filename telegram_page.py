@@ -44,6 +44,8 @@ def _draft(d):
                         "The fields show the feed card; nothing changes until you update it.")
         elif not d.get("event"):
             st.markdown("**Looks like an ad**, so it wasn't published. Approve it if it's a real event.")
+        elif not d.get("deadline"):
+            st.markdown("**No clear deadline** in the post, so it wasn't published. Add one and approve it, or reject it.")
         left, right = st.columns(2, gap="large")
         left.html(_post_html(d))
         with right, st.form(k, border=False):
@@ -95,7 +97,7 @@ def show():
             st.session_state.tg_error = f"The sync didn't work: {r['error']}."
             st.rerun()
         _done(tf.summary(r) + ".")
-    st.caption(("Event posts from the Telegram channel go straight into the opportunity feed. Posts that look like ads wait here."
+    st.caption(("Event posts from the Telegram channel go straight into the opportunity feed. Posts that look like ads, or have no clear deadline, wait here."
                 if tf.AUTO_PUBLISH else "New posts from the Telegram channel wait here. Nothing shows in the feed until you approve it.")
                + (" Mock mode: Sync now loads sample posts." if tf.use_mock() else ""))
     flash, error = st.session_state.pop("tg_flash", None), st.session_state.pop("tg_error", None)

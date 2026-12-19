@@ -20,6 +20,7 @@ import opportunities  # noqa: E402
 import telegram_feed as tf  # noqa: E402
 
 os.environ["USE_MOCK"] = "true"
+tf.SOURCE = "bot"  # the sample updates are Bot API updates; the web reader is checked further down
 tmp = Path(tempfile.mkdtemp())
 tf.DATA_DIR, opportunities.OPP_DIR = tmp / "telegram", tmp / "opportunities"
 C = tf.MOCK_CHANNEL
@@ -132,6 +133,57 @@ for cal, want in [("📅 submissions Dec 08 - 31, 2026 · 📍 Online", "2026-12
                   ("📅 Jan 6 - Jan 8, 2027", "2027-01-06"), ("📅 Thu Dec 10, 7:00 PM", "2026-12-10"), ("📅 4–5 January 2027", "2027-01-04"),
                   ("📅 Proposal submission: 29 May–12 June", ""), ("📅 Dec 1 - 31, 2026\n⏰ submissions due Dec 20, 2026 @ 11:45pm PST", "2026-12-20")]:
     check(f"dates: {cal!r} -> {want or 'empty'}", tf._template_deadline("T\n" + cal, P) == want)
+
+# The public channel page (SOURCE = "web"), from a saved copy: no network
+tf.SOURCE, tf.AUTO_PUBLISH, tf.DATA_DIR, opportunities.OPP_DIR = "web", True, tmp / "web", tmp / "web-opps"
+os.environ.update(USE_MOCK="false", TELEGRAM_CHANNEL="@Sample_Web", TELEGRAM_BOT_TOKEN="")
+check("web mode needs no token", not tf.use_mock() and tf.channel() == "sample_web")
+
+
+def post(n, body, when="2026-12-18T08:00:00+00:00"):
+    return (f'<div class="tgme_widget_message_wrap"><div class="tgme_widget_message js-widget_message" data-post="Sample_Web/{n}">'
+            f'<div class="tgme_widget_message_text js-message_text" dir="auto">{body}</div>'
+            f'<div class="tgme_widget_message_footer"><a class="tgme_widget_message_date" href="https://t.me/Sample_Web/{n}">'
+            f'<time datetime="{when}" class="time">16:00</time></a></div></div></div>')
+
+
+EVENT = ('<i class="emoji"><b>🛠</b></i> <b>Web Hack 2027</b><br/><br/><i class="emoji"><b>📅</b></i> submissions Dec 18, 2026 - Jan 20, 2027'
+         ' · <i class="emoji"><b>📍</b></i> Online<br/><i class="emoji"><b>🌱</b></i> Beginner friendly<br/>Build something &amp; ship it.'
+         '<br/><i class="emoji"><b>🔗</b></i> <a href="https://example.com/web-hack" target="_blank">https://example.com/web-hack</a>'
+         ' <a href="https://t.me/someone">@someone</a>')
+PAGE = [post(7, EVENT), post(8, "Happy holidays, see you next year!"),
+        post(9, EVENT.replace("Web Hack 2027", "Old Hack").replace("Jan 20, 2027", "Dec 1, 2026").replace("Dec 18, 2026", "Nov 1, 2026"), "2026-11-01T08:00:00+00:00")]
+
+
+class Page:
+    def __init__(self, text):
+        self.text = text
+
+    def raise_for_status(self):
+        pass
+
+
+real_get = requests.get
+requests.get = lambda url, **kw: Page("<html>" + "".join(PAGE) + "</html>")
+tf._fetch = real_fetch
+r = tf.sync()
+web = opportunities.list_all()
+check("web: the event is published, the chatter held, the closed one skipped", (r["published"], r["held"], r["updated"]) == (1, 1, 0)
+      and [o["title"] for o in web] == ["Web Hack 2027"])
+check("web: text, link (not the t.me mention), deadline, level", (web[0]["details"], web[0]["url"], web[0]["closes"], web[0]["difficulty"],
+      web[0]["telegram_post_url"]) == ("Build something & ship it.", "https://example.com/web-hack", "2027-01-20", "Beginner-friendly",
+                                       "https://t.me/Sample_Web/7"))
+PAGE.append(post(10, "<b>Mystery Hack</b><br/>📅 sometime soon<br/><a href=\"https://example.com/m\">link</a>"))
+r = tf.sync()
+check("web: an event without a clear deadline is held", r["held"] == 1 and sorted(d["message_id"] for d in tf.queue()) == [8, 10])
+check("web: next sync, same page: nothing", tf.sync() == {"published": 0, "held": 0, "updated": 0, "error": None})
+PAGE[0] = post(7, EVENT.replace("Jan 20, 2027", "Jan 27, 2027"))
+r = tf.sync()
+check("web: changed text = an edit, the card follows", r["updated"] == 1 and opportunities.list_all()[0]["closes"] == "2027-01-27")
+requests.get = lambda url, **kw: Page("<html>no posts here</html>")
+check("web: an empty page is an error", tf.sync()["error"])
+requests.get = real_get
+tf.SOURCE = "bot"
 
 # Live mode with a fake token: a failed request must not crash, or leak the token.
 os.environ.update(USE_MOCK="false", TELEGRAM_BOT_TOKEN="123:FAKE-SECRET", TELEGRAM_CHANNEL="https://t.me/My_Channel")

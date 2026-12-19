@@ -1,14 +1,16 @@
-"""Telegram -> opportunity feed. Reads new posts of OUR public channel through a bot. Event posts go straight into the
+"""Telegram -> opportunity feed. Reads new posts of the public channel (EventSonar, used with the owner's permission). Event posts go straight into the
 feed (AUTO_PUBLISH); anything that looks like an ad is held as a draft for an admin (telegram_page.py), see is_event().
 With AUTO_PUBLISH = False every post waits for an admin.
 
-- Polling only (Bot API getUpdates, no webhook). Telegram keeps updates for ~24 h, so sync at least daily
-  (scripts/telegram_sync.py, hourly is best). Reading with an offset makes Telegram forget the older updates, so only ONE
-  place may sync with the bot's token.
+- SOURCE = "web" (default): read the channel's public page https://t.me/s/<channel> (its ~20 newest posts). No token
+  needed, works however the posts are made, any number of places may sync. An edit = the text changed since last time.
+  Sync hourly (scripts/telegram_sync.py) so no post scrolls off the page between syncs.
+- SOURCE = "bot": the Bot API (getUpdates with a stored offset, no webhook). Dec 2026: the bot, an admin of the channel,
+  received none of the new posts, so it isn't used. Telegram keeps updates ~24 h and hands each out once (ONE consumer).
 - Drafts: one JSON file per post, data/telegram/drafts/<channel>-<message_id>.json, never read by the public pages:
   {channel, message_id, status, title, details, text, links, deadline, difficulty, tracks, kind, event, post_url, posted_at, edited_at, slug, sample,
    auto (published without an admin)}
-  status: pending (in the queue) | published | rejected | edited (published, then the post was edited upstream).
+  status: pending (in the queue) | published | rejected | closed (deadline already passed) | edited (published, then the post was edited upstream).
   Only these fields are kept: no author names or any other user data.
 - data/telegram/state.json: the offset (last update_id + 1), saved only after the drafts are on disk.
 - Mock mode (no TELEGRAM_BOT_TOKEN, or USE_MOCK=true): the updates come from data/mock/telegram_updates.json.
@@ -21,6 +23,8 @@ import os
 import re
 import unicodedata
 from datetime import date, datetime, timedelta, timezone
+
+from html.parser import HTMLParser
 
 import requests
 from dotenv import load_dotenv
@@ -35,6 +39,7 @@ log = logging.getLogger("telegram_feed")
 DATA_DIR = ROOT / "data" / "telegram"
 MOCK_FILE = ROOT / "data" / "mock" / "telegram_updates.json"
 MOCK_CHANNEL = "taisp_sample_channel"
+SOURCE = "web"  # "web": the channel's public page; "bot": the Bot API (see above)
 AUTO_PUBLISH = True  # False: every post waits in Telegram drafts for an admin
 TIMEOUT = 10
 SGT = timezone(timedelta(hours=8))
@@ -44,15 +49,19 @@ OFFSET_MAX_AGE = timedelta(days=3)
 
 
 def use_mock():
-    return not os.getenv("TELEGRAM_BOT_TOKEN", "").strip() or os.getenv("USE_MOCK", "").strip().lower() == "true"
+    if os.getenv("USE_MOCK", "").strip().lower() == "true" or not _configured_channel():
+        return True
+    return SOURCE == "bot" and not os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+
+
+def _configured_channel():
+    raw = re.sub(r"^(https?://)?(t\.me/(s/)?)?@?", "", os.getenv("TELEGRAM_CHANNEL", "").strip(), flags=re.I)
+    return raw.strip("/").lower()
 
 
 def channel():
     """The channel's username without @ or t.me/ (lower case), "" if not set."""
-    if use_mock():
-        return MOCK_CHANNEL
-    raw = re.sub(r"^(https?://)?(t\.me/(s/)?)?@?", "", os.getenv("TELEGRAM_CHANNEL", "").strip(), flags=re.I)
-    return raw.strip("/").lower()
+    return MOCK_CHANNEL if use_mock() else _configured_channel()
 
 
 @contextlib.contextmanager
@@ -95,12 +104,14 @@ def _save_offset(value):
 
 def _fetch():
     """(updates, error). error is a short message that never contains the token."""
-    offset = _offset()
+    offset = _offset() if SOURCE == "bot" or use_mock() else None
     if use_mock():
         updates = json.loads(MOCK_FILE.read_text(encoding="utf-8"))["result"]
         return [u for u in updates if offset is None or u["update_id"] >= offset], None
     if not channel():
         return [], "TELEGRAM_CHANNEL is not set"
+    if SOURCE == "web":
+        return _web_posts()
     params = {"allowed_updates": json.dumps(["channel_post", "edited_channel_post"]), "timeout": 0}
     if offset is not None:
         params["offset"] = offset
@@ -116,6 +127,65 @@ def _fetch():
     except (ValueError, KeyError, AttributeError):
         error = "Telegram sent an unreadable answer"
     return [], error
+
+
+class _Page(HTMLParser):
+    """Posts on https://t.me/s/<channel>: [{message_id, date (ISO), text, links}]. Emoji are kept, <br> becomes a new line."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.posts, self.cur, self.depth = [], None, 0
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls = (a.get("class") or "").split()
+        if "tgme_widget_message" in cls and a.get("data-post"):
+            self.cur = {"ref": a["data-post"], "date": "", "text": "", "links": []}
+            self.posts.append(self.cur)
+        if self.cur is None:
+            return
+        if tag == "time" and a.get("datetime") and not self.cur["date"]:
+            self.cur["date"] = a["datetime"]
+        if self.depth:
+            if tag == "div":
+                self.depth += 1
+            elif tag == "br":
+                self.cur["text"] += "\n"
+            elif tag == "a" and re.match(r"https?://", a.get("href") or "", re.I):
+                self.cur["links"].append(a["href"])
+        elif tag == "div" and "tgme_widget_message_text" in cls and not self.cur["text"]:
+            self.depth = 1
+
+    def handle_endtag(self, tag):
+        if self.depth and tag == "div":
+            self.depth -= 1
+
+    def handle_data(self, data):
+        if self.depth:
+            self.cur["text"] += data
+
+
+def _web_posts():
+    """(updates, error) built from the channel's public page, shaped like Bot API channel posts."""
+    name = channel()
+    try:
+        r = requests.get(f"https://t.me/s/{name}", timeout=TIMEOUT, headers={"User-Agent": "Mozilla/5.0 (opportunity feed sync)"})
+        r.raise_for_status()
+    except requests.RequestException as e:
+        return [], f"couldn't load the channel page ({type(e).__name__})"
+    page = _Page()
+    page.feed(r.text)
+    out = []
+    for p in page.posts:
+        m = re.fullmatch(r"([A-Za-z0-9_]{4,32})/(\d+)", p["ref"])
+        if not m or m[1].lower() != name or not p["date"]:
+            continue
+        links = [x for x in dict.fromkeys(p["links"]) if not re.match(r"https?://(www\.)?t(elegram)?\.me/", x, re.I)]
+        out.append({"update_id": int(m[2]), "web": True, "channel_post": {
+            "message_id": int(m[2]), "chat": {"username": m[1]}, "text": p["text"].strip(), "links": links,
+            "date": int(datetime.fromisoformat(p["date"]).timestamp())}})
+    if not out:
+        return [], "the channel page showed no posts (is it still public, under the same name?)"
+    return out, None
 
 
 def fetch_updates():
@@ -306,7 +376,7 @@ def parse_post(msg):
     posted = datetime.fromtimestamp(msg["date"], timezone.utc)
     name = msg["chat"]["username"]
     raw = msg.get("text") or msg.get("caption")  # entity offsets refer to the untrimmed text
-    links, day = _links(msg, raw), posted.astimezone(SGT).date()
+    links, day = msg["links"] if "links" in msg else _links(msg, raw), posted.astimezone(SGT).date()
     return {"channel": name.lower(), "message_id": int(msg["message_id"]), "title": _title(text), "details": _details(text),
             "text": text, "links": links,
             "deadline": _template_deadline(text, day) or _deadline(text, day), "difficulty": _difficulty(text), "tracks": _tracks(text),
@@ -362,13 +432,27 @@ def _new_card(d, fields):
 
 def _auto(d):
     """Publish a new or still pending event post by itself. Returns what happened."""
+    if d["deadline"] and d["deadline"] < datetime.now(SGT).date().isoformat():  # already closed: kept, never shown
+        _save(d | {"status": "closed"})
+        return None
     _save(d | {"status": "published", "slug": _new_card(d, _card(d)), "auto": True})
     return "published"
+
+
+def _norm(text):
+    return re.sub(r"\s+", " ", text or "").strip()
 
 
 def _apply(update):
     """Store one update. Returns "published", "held" (a draft for the admin), "updated" or None (ignored)."""
     edit = "edited_channel_post" in update
+    if update.get("web"):  # the page has no edit events: an edit is a post whose text changed since we stored it
+        known = _load(channel(), update["channel_post"]["message_id"])
+        if known and _norm(known["text"]) == _norm(update["channel_post"]["text"]):
+            return None
+        if known:
+            edit = True
+            update = {"edited_channel_post": dict(update["channel_post"], edit_date=int(datetime.now(timezone.utc).timestamp()))}
     msg = update.get("edited_channel_post") or update.get("channel_post") or {}
     if not channel() or str((msg.get("chat") or {}).get("username", "")).lower() != channel():
         return None
@@ -382,20 +466,20 @@ def _apply(update):
             _save(post | {"status": "published", "slug": live["slug"], "sample": use_mock()})
             return None
         d = post | {"status": "edited" if live else "pending", "slug": live["slug"] if live else "", "sample": use_mock()}
-        if AUTO_PUBLISH and post["event"] and not live:
+        if AUTO_PUBLISH and post["event"] and post["deadline"] and not live:
             return _auto(d)
         _save(d)
         return "updated" if live else "held"
     if not edit or old["status"] == "rejected":
         return None
     if old["status"] == "pending":
-        if AUTO_PUBLISH and post["event"] and not old["event"]:  # held before, the edit made it an event post
+        if AUTO_PUBLISH and post["event"] and post["deadline"] and not (old["event"] and old["deadline"]):  # the edit fixed what held it
             return _auto(old | post)
         _save(old | post)
         return "updated"
     if not live:  # published, then deleted from the feed: nothing to review
         return None
-    if AUTO_PUBLISH and old.get("auto") and old["status"] == "published" and post["event"]:
+    if AUTO_PUBLISH and old.get("auto") and old["status"] == "published" and post["event"] and post["deadline"]:
         was = _card(old)
         if all(live.get(k) == v for k, v in was.items()):  # nobody changed the card since, so it follows the post
             opportunities.save(live | _card(post))
@@ -416,7 +500,7 @@ def sync():
     with _locked():
         done = _offset()  # someone else may have synced the same updates meanwhile
         for u in updates:
-            if done is not None and u["update_id"] < done:
+            if not u.get("web") and done is not None and u["update_id"] < done:
                 continue
             try:
                 what = _apply(u)
@@ -425,7 +509,8 @@ def sync():
                 continue
             if what:
                 out[what] += 1
-        _save_offset(max([u["update_id"] + 1 for u in updates] + [done or 0]))
+        if not updates[0].get("web"):
+            _save_offset(max([u["update_id"] + 1 for u in updates] + [done or 0]))
     return out
 
 
