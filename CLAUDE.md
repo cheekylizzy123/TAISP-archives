@@ -33,9 +33,9 @@ The hackathon is over (won, Nov 2026); the demo data has been removed and the ap
 - **Hardware exhibits** (`type: "hardware"`): the image is a **Photo**; if there's a wiring diagram, a **Photo / Wiring** switch sits above it (pins only on the photo). Each pin can carry a **part card** (name, model, role, datasheet link) shown above the code panel and under the step title; code is optional ("No code for this part"). The placard shows a **Parts** list. Gallery cards get a 🔧 Hardware badge.
 - **Backend exhibits** (`type: "backend"`, no UI): no image. The version's **diagram** (4–7 boxes, arrows for data flow) is drawn where the screenshot normally is: boxes laid out in columns by flow order, max 3 per row, wrapping onto new rows. Pins attach to boxes (`hotspot.node`) instead of x/y; clicking a box selects its pin (Builder) or step (User). User mode adds an **Example: input → output** box when the version has one. Gallery cards show a diagram preview and a 🧩 Backend badge.
 
-**Opportunities and invites:** `data/opportunities/*.json` holds 4 fictional opportunities (TAISP Mini Hack 2, NTU Campus AI for Good Weekend, TAISP Winter Build Week, Sustainable Cities Datathon; no Telegram links). New posts in our Telegram channel are added automatically, ads are held (see Telegram feed). `data/invites/` is empty (the demo invites were removed; `.gitkeep` keeps the folder). New opportunities are added with the admin form **`?page=admin`** ("Add to feed": type, difficulty, title, optional tracks, details, closing date, links; needs admin mode, linked from the admin banner).
+**Opportunities and invites:** `data/opportunities/*.json` holds real events from the EventSonar Telegram channel (`source: "telegram"`, added automatically; ads are held, see Telegram feed). The 4 fictional sample opportunities were removed (Dec 2026; in git history and the local Trash). `data/invites/` is empty (the demo invites were removed; `.gitkeep` keeps the folder). New opportunities are added with the admin form **`?page=admin`** ("Add to feed": type, difficulty, title, optional tracks, details, closing date, links; needs admin mode, linked from the admin banner).
 
-**Current data:** no exhibits and no invites (`.gitkeep` keeps `data/exhibits/`, `data/screenshots/`, `data/cache/` and `data/invites/`); only the 4 sample opportunities. All hackathon demo data (the exhibits Katsu Hybrid AIGC Detector, Plant Pal, Deadline Radar, Senior Memory, Lecture Lens, Lecture Search API, the demo invites, the saved demo state and the demo repos' caches) was removed and is only in git history.
+**Current data:** no exhibits and no invites (`.gitkeep` keeps `data/exhibits/`, `data/screenshots/`, `data/cache/` and `data/invites/`); only real Telegram opportunities in the feed. All hackathon demo data (the exhibits Katsu Hybrid AIGC Detector, Plant Pal, Deadline Radar, Senior Memory, Lecture Lens, Lecture Search API, the demo invites, the saved demo state and the demo repos' caches) was removed and is only in git history.
 
 ## Standard workflows
 
@@ -84,7 +84,7 @@ Exhibit (User mode) → bottom card **Build on this · open the GitHub repo ↗*
 
 ## Known gaps (candidates for next)
 - **Live mode** has been run against the real API (agent + AI chat) on a few repos; mock mode stays the default (`USE_MOCK=true` in `.env.example`, no keys).
-- **Sample opportunities:** the 4 feed opportunities are still fictional. Exhibit builders have names only (majors/years are on invites).
+- Exhibit builders have names only (majors/years are on invites).
 - Key results are **self-reported**: nothing checks them against the repo beyond the agent's instruction to only copy stated numbers.
 - **No UI to add a new version** (v2): only by editing the JSON. When it's built, it must run the same public-repo check (`_repo_is_public`) and agent limits before the agent. When it's built, its review must reuse `editor.render`/`collect(require_whys=True)` so it gets the "Explain your decisions" step.
 - WHY questions can be answered but not deleted or reworded in the UI; builders can't add their own WHYs.
@@ -92,7 +92,7 @@ Exhibit (User mode) → bottom card **Build on this · open the GitHub repo ↗*
 - No deleting a whole exhibit, no comment moderation/deleting, no builders' profiles.
 - Mock-made exhibits (`aigc-detector`, `module-mentor`) have sample content and "View on GitHub" links that 404.
 - **Branding:** the top bar shows the name only, no logo (`assets/taisp_logo.svg`/`.png` isn't in the repo). The README title is typed by hand (Markdown can't read `APP_NAME`).
-- **Home/teammates gaps:** the opportunity feed is 4 hand-written fictional opportunities (new ones come from the Telegram queue `?page=telegram` or by hand via `?page=admin`); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the account label and avatar show fixed initials ("HZ"), no login; invites and the bell are per browser (see login above).
+- **Home/teammates gaps:** the opportunity feed comes from the EventSonar Telegram channel (new ones come from the Telegram queue `?page=telegram` or by hand via `?page=admin`); Open Projects is a "Coming soon" page (step 4); no Telegram bot notifications (the website bell is the only ping); the account label and avatar show fixed initials ("HZ"), no login; invites and the bell are per browser (see login above).
 - Study Wing / profile not started (only after everything above).
 
 ## Stack and rules

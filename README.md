@@ -2,7 +2,7 @@
 
 **Everything related to hackathons, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what each project does, how it's built, discuss it, build on it), that comes with an **opportunity feed** and a **Find teammates** board.
 
-Built with Python + Streamlit. No database: everything is JSON files in `data/`. The hackathon demo data has been removed; the opportunity feed still holds 4 fictional sample opportunities.
+Built with Python + Streamlit. No database: everything is JSON files in `data/`. The hackathon demo data has been removed; the opportunity feed holds real events from the EventSonar Telegram channel.
 
 ---
 
