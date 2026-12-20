@@ -17,6 +17,8 @@ With AUTO_PUBLISH = False every post waits for an admin.
 - The token is part of every request URL, and requests puts URLs in its error messages: never log an exception's text.
 """
 import contextlib
+import threading
+import time
 import json
 import logging
 import os
@@ -466,20 +468,20 @@ def _apply(update):
             _save(post | {"status": "published", "slug": live["slug"], "sample": use_mock()})
             return None
         d = post | {"status": "edited" if live else "pending", "slug": live["slug"] if live else "", "sample": use_mock()}
-        if AUTO_PUBLISH and post["event"] and post["deadline"] and not live:
+        if AUTO_PUBLISH and post["event"] and not live:
             return _auto(d)
         _save(d)
         return "updated" if live else "held"
     if not edit or old["status"] == "rejected":
         return None
     if old["status"] == "pending":
-        if AUTO_PUBLISH and post["event"] and post["deadline"] and not (old["event"] and old["deadline"]):  # the edit fixed what held it
+        if AUTO_PUBLISH and post["event"] and not old["event"]:  # held as an ad before, the edit made it an event post
             return _auto(old | post)
         _save(old | post)
         return "updated"
     if not live:  # published, then deleted from the feed: nothing to review
         return None
-    if AUTO_PUBLISH and old.get("auto") and old["status"] == "published" and post["event"] and post["deadline"]:
+    if AUTO_PUBLISH and old.get("auto") and old["status"] == "published" and post["event"]:
         was = _card(old)
         if all(live.get(k) == v for k, v in was.items()):  # nobody changed the card since, so it follows the post
             opportunities.save(live | _card(post))
@@ -512,6 +514,32 @@ def sync():
         if not updates[0].get("web"):
             _save_offset(max([u["update_id"] + 1 for u in updates] + [done or 0]))
     return out
+
+
+AUTO_SYNC_EVERY = 600  # seconds: the website syncs by itself at most this often (sync_in_background)
+_bg = {"last": 0.0, "lock": threading.Lock()}
+
+
+def sync_in_background():
+    """Called on page loads: start a sync in a background thread if the last one was over AUTO_SYNC_EVERY ago, so new posts
+    reach the feed without anyone clicking. Never in mock mode (it would fill the real feed with samples), never blocks
+    the page, never raises. New cards show on the next page load."""
+    if use_mock():
+        return
+    with _bg["lock"]:
+        if time.time() - _bg["last"] < AUTO_SYNC_EVERY:
+            return
+        _bg["last"] = time.time()
+
+    def run():
+        try:
+            r = sync()
+            if r["published"] or r["held"] or r["updated"]:
+                log.warning("Telegram auto-sync: %s", summary(r))
+        except Exception as e:  # noqa: BLE001  (a background sync must never take the app down)
+            log.warning("Telegram auto-sync failed (%s)", type(e).__name__)
+
+    threading.Thread(target=run, name="telegram-auto-sync", daemon=True).start()
 
 
 def summary(r):

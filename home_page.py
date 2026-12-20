@@ -8,6 +8,7 @@ import invites
 import opportunities
 import ownership
 import robot
+import telegram_feed
 import trash
 import ui
 from exhibits import all_comment_times
@@ -167,6 +168,7 @@ CSS = f"""<style>
 
 
 def show():
+    telegram_feed.sync_in_background()  # new channel posts reach the feed by themselves (at most every 10 min)
     st.html(CSS)
     left, right = st.columns([2.2, 1], gap="medium")
     with left:

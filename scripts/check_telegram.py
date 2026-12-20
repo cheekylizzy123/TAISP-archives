@@ -175,11 +175,22 @@ check("web: text, link (not the t.me mention), deadline, level", (web[0]["detail
                                        "https://t.me/Sample_Web/7"))
 PAGE.append(post(10, "<b>Mystery Hack</b><br/>📅 sometime soon<br/><a href=\"https://example.com/m\">link</a>"))
 r = tf.sync()
-check("web: an event without a clear deadline is held", r["held"] == 1 and sorted(d["message_id"] for d in tf.queue()) == [8, 10])
+check("web: an event without a clear deadline is published too", r["published"] == 1 and [d["message_id"] for d in tf.queue()] == [8])
+tf.SOURCE = "bot"
+os.environ["USE_MOCK"] = "true"
+started = []
+tf.threading.Thread = lambda **kw: type("T", (), {"start": lambda self: started.append(kw["name"])})()
+tf.sync_in_background()
+check("auto-sync never runs in mock mode", started == [])
+os.environ["USE_MOCK"] = "false"
+tf.SOURCE = "web"
+tf.sync_in_background()
+tf.sync_in_background()
+check("auto-sync starts once per 10 minutes", started == ["telegram-auto-sync"])
 check("web: next sync, same page: nothing", tf.sync() == {"published": 0, "held": 0, "updated": 0, "error": None})
 PAGE[0] = post(7, EVENT.replace("Jan 20, 2027", "Jan 27, 2027"))
 r = tf.sync()
-check("web: changed text = an edit, the card follows", r["updated"] == 1 and opportunities.list_all()[0]["closes"] == "2027-01-27")
+check("web: changed text = an edit, the card follows", r["updated"] == 1 and {o["title"]: o["closes"] for o in opportunities.list_all()}["Web Hack 2027"] == "2027-01-27")
 requests.get = lambda url, **kw: Page("<html>no posts here</html>")
 check("web: an empty page is an error", tf.sync()["error"])
 requests.get = real_get
