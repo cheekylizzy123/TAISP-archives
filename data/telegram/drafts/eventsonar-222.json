@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 222,
+  "title": "Cosmo Hacks 2026",
+  "details": "Online · $705 in prizes · by Cosmo Hacks",
+  "text": "🛠 Cosmo Hacks 2026\n\n📅 submissions Dec 19, 2026 - Jan 18, 2027 · ⏳ about 1 month left · 📍 Online\n🌱 Beginner friendly\n👤 Cosmo Hacks\n🏆 $705 in prizes\n🏷 Beginner Friendly, Open Ended, Education\n🔗 https://cosmohacks.devpost.com/",
+  "links": [
+    "https://cosmohacks.devpost.com/"
+  ],
+  "deadline": "2027-01-18",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "Education"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/222",
+  "posted_at": "2026-12-19T21:59:32+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "cosmo-hacks-2026",
+  "sample": false,
+  "auto": true
+}

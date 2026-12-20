@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 221,
+  "title": "Nebius AI Builder Hackathon",
+  "details": "Online · $50,000 in prizes · by nebius",
+  "text": "🛠 Nebius AI Builder Hackathon\n\n📅 submissions Dec 18, 2026 - Mar 11, 2027 · ⏳ 3 months left · 📍 Online\n🌱 Beginner friendly\n👤 nebius\n🏆 $50,000 in prizes\n🏷 Machine Learning/AI, Beginner Friendly, Robotic Process Automation\n🔗 https://nebiusaibuilderhackathon.devpost.com/",
+  "links": [
+    "https://nebiusaibuilderhackathon.devpost.com/"
+  ],
+  "deadline": "2027-03-11",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/221",
+  "posted_at": "2026-12-19T08:29:11+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "nebius-ai-builder-hackathon",
+  "sample": false,
+  "auto": true
+}
