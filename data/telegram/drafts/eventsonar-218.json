@@ -1,0 +1,25 @@
+{
+  "channel": "eventsonar",
+  "message_id": 218,
+  "title": "Teens in AI Global Challenge 2027",
+  "details": "Online · by Teens in AI",
+  "text": "🛠 Teens in AI Global Challenge 2027\n\n📅 submissions Nov 15, 2026 - Feb 15, 2027 · ⏳ 2 months left · 📍 Online\n🌱 Beginner friendly\n👤 Teens in AI\n🏆 $0 in prizes\n🏷 Databases, Web, Beginner Friendly\n🔗 https://teens-in-ai.devpost.com/",
+  "links": [
+    "https://teens-in-ai.devpost.com/"
+  ],
+  "deadline": "2027-02-15",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "Data",
+    "Web/App"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/218",
+  "posted_at": "2026-12-16T18:50:50+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "teens-in-ai-global-challenge-2027",
+  "sample": false,
+  "auto": true
+}

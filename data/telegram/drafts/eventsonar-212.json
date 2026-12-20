@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 212,
+  "title": "Ryze Hacks 2026",
+  "details": "Participants build projects that fit one of three tracks: AI in Education (tools using AI to help students learn), Accessible Education (tools making learning…",
+  "text": "🛠 Ryze Hacks 2026\n\n📅 submissions Dec 10 - 18, 2026 · ⏳ 6 days left · 📍 Online\n🌱 Beginner friendly\n⏰ Dec 17, 2026 @ 11:45pm PST\n👤 ryze\n🏆 $3,260 in prizes\n👥 solo or teams of 2 to 4 students\n🏷 Education, Beginner Friendly, Productivity\nParticipants build projects that fit one of three tracks: AI in Education (tools using AI to help students learn), Accessible Education (tools making learning easier for students with different needs/languages/resources), or Student Wellbeing and Productivity (tools helping students focus, plan, manage stress, or stay healthy). Submissions must include a project description, working demo or code repository link, and a demo video of up to 3 minutes.\n🔗 https://ryzehacks.devpost.com/",
+  "links": [
+    "https://ryzehacks.devpost.com/"
+  ],
+  "deadline": "2026-12-17",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "Education"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/212",
+  "posted_at": "2026-12-12T09:22:16+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "ryze-hacks-2026",
+  "sample": false,
+  "auto": true
+}

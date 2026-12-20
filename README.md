@@ -2,7 +2,7 @@
 
 **Everything related to hackathons, in one place.** A web app for NTU Turing AI Scholars (TAISP) that turns every student project into an interactive **exhibit** juniors can learn from (see what each project does, how it's built, discuss it, build on it), that comes with an **opportunity feed** and a **Find teammates** board.
 
-Built with Python + Streamlit. No database: everything is JSON files in `data/`. The hackathon demo data has been removed; the opportunity feed still holds 4 fictional sample opportunities.
+Built with Python + Streamlit. No database: everything is JSON files in `data/`. The hackathon demo data has been removed; the opportunity feed holds real events from the EventSonar Telegram channel.
 
 ---
 
@@ -44,6 +44,7 @@ Private or broken repo links are stopped before the agent runs (with a "make it 
 Set `ADMIN_KEY` (see below) and an **Admin** toggle appears at the top right. When it's on:
 - **Delete** buttons on exhibits, invites, opportunities, comments and replies, each with an inline confirmation. Deleted things go to the **Trash** (`?page=trash`) and can be restored. Deleting an exhibit also makes the agent forget that repo, so submitting it again runs the agent from scratch.
 - **Add to feed** (`?page=admin`) to post a new opportunity.
+- **Telegram drafts** (`?page=telegram`): events posted in our Telegram channel go into the feed automatically; posts that look like ads wait here for an admin.
 - **Demo state** on Find teammates: **Save** the current invites, then **Revert** after a rehearsal (undoes "I'm interested" sends, deletes and new posts).
 
 ---
@@ -77,6 +78,7 @@ All settings live in **`.env`** (copied from `.env.example`, which explains each
 | `GITHUB_TOKEN` | Optional. Raises GitHub's limit from 60 to 5,000 requests/hour for reading repos | [github.com/settings/tokens](https://github.com/settings/tokens) → Fine-grained token, read-only access to public repositories, no other permissions |
 | `USE_MOCK` | `true` = mock mode (default, free). `false` = live mode | |
 | `ADMIN_KEY` | Optional. Turns on admin mode. Use a long random secret, e.g. `python3 -c "import secrets; print(secrets.token_urlsafe(24))"` | |
+| `TELEGRAM_CHANNEL` | Optional. The public Telegram channel whose event posts go into the opportunity feed (likely ads are held). The sync reads its public page, no token needed | The channel's username, e.g. `@EventSonar` |
 
 To go live:
 1. Paste your Claude key after `ANTHROPIC_API_KEY=` (and optionally your GitHub token).
@@ -141,6 +143,8 @@ Good to know: the hosted app's files reset whenever it restarts or wakes from sl
 | `data/cache/` | The agent's cached drafts and the source files it read |
 
 ### Scripts
+- `.venv/bin/python scripts/telegram_sync.py`: adds new Telegram event posts to the feed. On GitHub it runs hourly by itself (`.github/workflows/telegram-sync.yml`, once it's on `main`), committing new posts so the hosted app updates.
+- `.venv/bin/python scripts/check_telegram.py`: checks the Telegram feed with sample posts.
 - `.venv/bin/python scripts/check_exhibits.py`: checks every exhibit (code line references, pin positions, images, comment tags).
 - `.venv/bin/python scripts/make_screenshots.py`: redraws the images mock mode uses (`data/mock/`).
 - `.venv/bin/python scripts/migrate_v2.py`: upgrades older data files to the current format.

@@ -17,6 +17,7 @@ import open_page
 import ownership
 import submit_page
 import teammates_page
+import telegram_page
 import trash_page
 import ui
 
@@ -58,6 +59,8 @@ elif page == "invite-inbox":
     inbox_page.show()
 elif page == "admin":  # not linked anywhere; needs ADMIN_KEY in .env
     admin_page.show()
+elif page == "telegram":  # admin mode only
+    telegram_page.show()
 elif page == "trash":  # admin mode only
     trash_page.show()
 else:

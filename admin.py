@@ -4,7 +4,7 @@
   (constant-time compare). It's remembered for the browser session: the page links reload the app (a new
   Streamlit session), so a session cookie "hall_admin" holds an HMAC of the key (never the key itself).
 - Toggling goes through ?admin=on / ?admin=off (handle_toggle, called by app.py before the top bar).
-- When on: a banner with links to the Trash and "Turn off", and Delete buttons on exhibits, invites,
+- When on: a banner with links to Add to feed, Telegram drafts, the Trash and "Turn off", and Delete buttons on exhibits, invites,
   opportunities and discussion comments/replies. Every delete asks inline first and moves things to data/trash/
   (trash.py), and every admin action re-checks is_on() in Python.
 """
@@ -95,7 +95,7 @@ def banner():
         return
     off = toggle_href()
     st.html(f"""<div class="hb admin-banner"><b>Admin mode</b><span>Delete buttons are visible on listings. Deleted things go to the Trash and can be restored.</span>
-      <a href="?page=admin">Add to feed</a><a href="?page=trash">Trash</a><a href="{esc(off)}">Turn off</a></div>""")
+      <a href="?page=admin">Add to feed</a><a href="?page=telegram">Telegram drafts</a><a href="?page=trash">Trash</a><a href="{esc(off)}">Turn off</a></div>""")
     flash = st.session_state.pop("admin_flash", None)
     if flash:
         st.toast(flash, icon="🗑️")

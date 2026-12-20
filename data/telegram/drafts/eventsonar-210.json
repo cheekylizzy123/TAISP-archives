@@ -1,0 +1,21 @@
+{
+  "channel": "eventsonar",
+  "message_id": 210,
+  "title": "Silicon Valley Buildathon",
+  "details": "Participants build a working prototype from a rough idea and demonstrate it at the event. Projects are judged on execution, originality, value to users, and…",
+  "text": "🛠 Silicon Valley Buildathon\n\n📅 submissions Nov 08 - Dec 15, 2026 · ⏳ 6 days left · 📍 Online\n🌱 Beginner friendly\n⏰ Dec 15, 2026 @ 11:45pm EST\n👤 Silicon Hacks Team\n🏆 $500 in prizes\n🏷 Open Ended, Beginner Friendly, Low/No Code\nParticipants build a working prototype from a rough idea and demonstrate it at the event. Projects are judged on execution, originality, value to users, and evidence of testing and iteration.\n🔗 https://silicon-valley-buildathon.devpost.com/",
+  "links": [
+    "https://silicon-valley-buildathon.devpost.com/"
+  ],
+  "deadline": "2026-12-15",
+  "difficulty": "Beginner-friendly",
+  "tracks": [],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/210",
+  "posted_at": "2026-12-11T01:55:03+00:00",
+  "edited_at": "",
+  "status": "closed",
+  "slug": "",
+  "sample": false
+}

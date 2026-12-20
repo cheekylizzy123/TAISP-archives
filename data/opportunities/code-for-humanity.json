@@ -1,0 +1,17 @@
+{
+  "slug": "code-for-humanity",
+  "kind": "External",
+  "difficulty": "",
+  "title": "Code for Humanity",
+  "details": "Participants must build technology that addresses a real-world social, environmental, educational, healthcare, accessibility, or humanitarian challenge.…",
+  "tracks": [
+    "Education",
+    "AI/ML",
+    "Web/App"
+  ],
+  "closes": "2027-01-15",
+  "url": "https://code-for-humanity.devpost.com/",
+  "posted": "2026-09-05T07:14",
+  "source": "telegram",
+  "telegram_post_url": "https://t.me/EventSonar/117"
+}

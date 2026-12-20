@@ -4,3 +4,4 @@ __pycache__/
 data/usage.jsonl
 *.json.tmp
 data/trash/
+data/telegram/.lock

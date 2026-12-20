@@ -1,0 +1,26 @@
+{
+  "channel": "eventsonar",
+  "message_id": 117,
+  "title": "Code for Humanity",
+  "details": "Participants must build technology that addresses a real-world social, environmental, educational, healthcare, accessibility, or humanitarian challenge.…",
+  "text": "🛠 Code for Humanity\n\n📅 submissions Jul 16, 2026 - Jan 15, 2027 · ⏳ 4 months left · 📍 Online\n⏰ register by Jan 15, 2027 @ 5:00pm PKT\n👤 nill\n🏆 $0 in prizes\n🏷 Education, Machine Learning/AI, Web\nParticipants must build technology that addresses a real-world social, environmental, educational, healthcare, accessibility, or humanitarian challenge. Projects should demonstrate how technology reaches people who need it most.\n🔗 https://code-for-humanity.devpost.com/",
+  "links": [
+    "https://code-for-humanity.devpost.com/"
+  ],
+  "deadline": "2027-01-15",
+  "difficulty": "",
+  "tracks": [
+    "Education",
+    "AI/ML",
+    "Web/App"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/117",
+  "posted_at": "2026-09-04T23:14:06+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "code-for-humanity",
+  "sample": false,
+  "auto": true
+}
