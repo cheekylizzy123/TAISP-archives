@@ -1,0 +1,25 @@
+{
+  "channel": "eventsonar",
+  "message_id": 224,
+  "title": "ConstructEd 2026",
+  "details": "Online · $500 in prizes · by LeapOn",
+  "text": "🛠 ConstructEd 2026\n\n📅 submissions Dec 08 - 29, 2026 · ⏳ 8 days left · 📍 Online\n🌱 Beginner friendly\n👤 LeapOn\n🏆 $500 in prizes\n🏷 Education, Machine Learning/AI, Open Ended\n🔗 https://constructed-2026.devpost.com/",
+  "links": [
+    "https://constructed-2026.devpost.com/"
+  ],
+  "deadline": "2026-12-29",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "Education",
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/224",
+  "posted_at": "2026-12-21T06:09:42+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "constructed-2026",
+  "sample": false,
+  "auto": true
+}
