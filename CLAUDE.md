@@ -230,6 +230,15 @@ Exhibit (User mode) → bottom card **Build on this · open the GitHub repo ↗*
 - Contrast ≥ 4.5:1: never white text on peach or orange (use ink); white only on purple, maroon or the ink code panel. Teammate accent text on white is `#8a3f12`.
 - Where it lives: `.streamlit/config.toml` (Streamlit theme), `ui.GLOBAL_CSS` (loaded on every page by `app.py`: sticker cards = `[data-testid="stVerticalBlock"][data-test-scroll-behavior]`, outlined/keycap buttons, outlined inputs), `ui.py` palette for the custom pages, CSS variables at the top of `templates/exhibit.html`, pin colours in `pin_editor.py`.
 
+## CTF writeups (`?page=ctf`)
+- Files: `ctf.py` (the ONLY place that knows where writeups live: `list_writeups()`, `load_writeup(slug)`, `neighbours()`; swap its insides for Supabase later and keep the return shape), `ctf_page.py` (list with search + Competition/Category pills, writeup page `?page=ctf&w=<slug>`), `data/ctf/<slug>.json`. Nav item "CTF Writeups" in `ui.NAV`; route in `app.py`.
+- JSON shape: required `slug` (lowercase-dashes), `competition`, `title`, `category`; optional `year`, `level`, `topics[]`, `solvers[]`, `summary`, `challenge`, `files[]` (names only), `steps[{title,text,code,lang}]`, `why`, `tools[]`, `flag`, `repo_url`, `source_url` (http(s) only), `added`, `sample`. Full comment at the top of `ctf.py`; `ctf._clean` drops bad files instead of breaking the page.
+- **Flag:** never sent to the browser until **Reveal flag** is clicked (before that only the prefix like `TISC{` and dots). It's still readable in the public repo file, so only post-competition writeups.
+- Submissions (all on GitHub, not in the app): form `.github/ISSUE_TEMPLATE/ctf-writeup.yml` → `ctf-check.yml` runs `scripts/ctf_check.py` (form, public link with a README/.md, duplicates vs `data/ctf` and open issues, leaked-key patterns; comments + `ready-for-review`/`needs-changes`) → maintainer adds `approved` → `ctf-approved.yml` runs `scripts/ctf_agent.py` (re-checks, drafts the JSON with Claude if the `ANTHROPIC_API_KEY` secret is set, else a no-AI draft from README sections; flag only in `flag`) and opens a **draft** PR (`Closes #n`). Shared code: `scripts/ctf_submission.py`. Competition/level/title/category/names always come from the form, never the model.
+- Bots read text only (contents API), never execute submitted code; issue text goes in via env vars. Workflow tokens: checker `issues: write` + `contents: read`; drafter adds `contents`/`pull-requests: write`.
+- Test locally without GitHub: `ISSUE_NUMBER=1 ISSUE_BODY="$(cat issue.md)" python scripts/ctf_check.py` (prints instead of posting; same for `ctf_agent.py`, which writes the JSON).
+- Repo setup: labels `ctf-submission` + `approved`, Actions allowed to create PRs, optional `ANTHROPIC_API_KEY` secret; `CTF_SUBMIT_URL` env/secret turns on the Submit button. Sample writeups (`"sample": true`) are demo content.
+
 ## Checks
 - `.venv/bin/python scripts/check_telegram.py`: Telegram parsing, dedupe, edits, wrong channel, no token in logs (temporary folder, no network).
 - `TESTING.md`: manual test checklist by feature (section 16 = I'm interested).

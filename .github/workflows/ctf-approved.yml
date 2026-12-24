@@ -1,0 +1,68 @@
+# Click 1: a maintainer adds the "approved" label to a CTF writeup issue.
+# This re-checks the submission, drafts data/ctf/<slug>.json (scripts/ctf_agent.py: Claude if the
+# ANTHROPIC_API_KEY secret is set, otherwise a simple no-AI draft) and opens a DRAFT pull request.
+# Click 2 (merging that pull request after the team has checked it) is always done by a person.
+# Only people with triage/write access can add labels, so submitters can't approve themselves.
+name: CTF writeup draft
+
+on:
+  issues:
+    types: [labeled]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: ctf-draft-${{ github.event.issue.number }}
+
+jobs:
+  draft:
+    if: github.event.label.name == 'approved' && contains(github.event.issue.labels.*.name, 'ctf-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.34.2 anthropic==2.14.0
+      - name: Draft the writeup
+        id: draft
+        run: python scripts/ctf_agent.py
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+      - name: Open a draft pull request
+        if: steps.draft.outputs.ok == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SLUG: ${{ steps.draft.outputs.slug }}
+          MODE: ${{ steps.draft.outputs.mode }}
+          NUMBER: ${{ github.event.issue.number }}
+          BASE: ${{ github.event.repository.default_branch }}
+          APPROVER: ${{ github.event.sender.login }}
+        run: |
+          branch="ctf/${SLUG}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add "data/ctf/${SLUG}.json"
+          git commit -m "Add CTF writeup ${SLUG} (from #${NUMBER})"
+          git push origin "$branch"
+          body="Drafted from #${NUMBER} after it was approved by ${APPROVER} (${MODE} draft).
+
+          **Before merging, please check:**
+          - [ ] Steps match the writeup and nothing is made up
+          - [ ] The flag is only in the \`flag\` field
+          - [ ] No passwords, keys, emails or challenge-server addresses
+          - [ ] Competition, level, title, category and names are right
+
+          You can edit the JSON file in this pull request. Mark it ready for review when it's good.
+
+          Closes #${NUMBER}"
+          url=$(gh pr create --draft --base "$BASE" --head "$branch" --title "CTF writeup: ${SLUG}" --body "$body")
+          gh issue comment "$NUMBER" --body "📝 Draft page ready for the team to check: ${url}"

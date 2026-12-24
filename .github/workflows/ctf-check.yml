@@ -1,0 +1,35 @@
+# Checker bot for CTF writeup submissions (see scripts/ctf_check.py).
+# Runs when an issue made from the "CTF writeup" form is opened or edited, replies on it and labels it
+# ready-for-review or needs-changes. Read-only on the code; it can only comment on and label issues.
+name: CTF writeup check
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: ctf-check-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    if: contains(github.event.issue.labels.*.name, 'ctf-submission')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests==2.34.2
+      - name: Check the submission
+        run: python scripts/ctf_check.py
+        env:
+          # The issue text goes in as an environment variable, never pasted into the command, so nothing in it can run.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ISSUE_BODY: ${{ github.event.issue.body }}

@@ -1,0 +1,77 @@
+name: CTF writeup
+description: Submit a CTF writeup to TAISP Archives. The team checks it before it goes on the site.
+title: "[CTF] "
+labels: ["ctf-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for sharing how you solved a challenge! Put your writeup in a **public GitHub repo** (a README or `.md` files),
+        then fill in this form. A bot checks the link straight away, and a TAISP maintainer reviews it before it appears on the site.
+
+        **Only submit after the competition has ended.** The flag is shown on the site behind a *Reveal flag* button.
+        Please leave out passwords, API keys, the organisers' challenge files and their server addresses.
+  - type: input
+    id: solvers
+    attributes:
+      label: Team or solver names
+      description: Names as you'd like them shown, separated by commas. No emails or phone numbers.
+      placeholder: Alice Tan, Bob Lim
+    validations:
+      required: true
+  - type: input
+    id: competition
+    attributes:
+      label: Competition
+      description: Name and year.
+      placeholder: TISC 2026
+    validations:
+      required: true
+  - type: input
+    id: level
+    attributes:
+      label: Level or challenge number
+      description: Optional. Just the number.
+      placeholder: "1"
+    validations:
+      required: false
+  - type: input
+    id: title
+    attributes:
+      label: Challenge title
+      placeholder: REDACTED
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Web
+        - Crypto
+        - Forensics
+        - Reverse engineering
+        - Pwn
+        - OSINT
+        - Misc
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Writeup link
+      description: A public GitHub repo, or a folder or .md file inside one.
+      placeholder: https://github.com/your-name/ctf-writeups/tree/main/tisc26/level-1
+    validations:
+      required: true
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: The competition has ended.
+          required: true
+        - label: I wrote this writeup or have my team's permission to share it.
+          required: true
+        - label: It contains no passwords, API keys, organisers' files or server addresses.
+          required: true

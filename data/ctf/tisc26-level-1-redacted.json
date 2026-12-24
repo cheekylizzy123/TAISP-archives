@@ -1,0 +1,51 @@
+{
+  "slug": "tisc26-level-1-redacted",
+  "competition": "TISC 2026",
+  "year": 2026,
+  "level": 1,
+  "title": "REDACTED",
+  "category": "Forensics",
+  "topics": [
+    "PDF redaction",
+    "Base64"
+  ],
+  "solvers": [
+    "Hrithikram"
+  ],
+  "summary": "The black bars in a 'declassified' PDF only covered the text, so the hidden section could still be extracted.",
+  "challenge": "We get a five-page 'declassified' intelligence PDF with eleven black redaction bars. One whole section (Section 6) is missing from the rendered page. The goal is to find out whether the covered text was really removed.",
+  "files": [
+    "TISC-26-091-SINGULARITY.pdf"
+  ],
+  "steps": [
+    {
+      "title": "Look for obvious strings and images",
+      "text": "First check if the flag is just sitting in the file. `strings` only matched font metadata (`/Flags`, not a flag), and `pdfimages` showed there are no embedded images, so the bars aren't pictures pasted on top.",
+      "code": "$ strings -a -n 6 TISC-26-091-SINGULARITY.pdf | grep -iE \"TISC|flag\" | head -3\n<</Ascent 689/CapHeight 689/[...]/Flags 4/[...]   <-- font metadata, not the flag\n$ pdfimages -list TISC-26-091-SINGULARITY.pdf\npage   num  type   width height color [...]\n--------------------------------------------",
+      "lang": "bash"
+    },
+    {
+      "title": "Extract the text under the bars",
+      "text": "If the bars are only drawn on top, the text is still in the PDF. `pdftotext` pulls it out, and Section 6 appears, but searching for `TISC{` finds nothing because the interesting line is encoded.",
+      "code": "$ pdftotext -layout TISC-26-091-SINGULARITY.pdf extracted.txt\n$ grep -n \"TISC{\" extracted.txt; echo \"(exit $?)\"\n(exit 1)\n$ sed -n \"93,104p\" extracted.txt\n6 The Flag\n[...]\n        VElTQ3tCUk8hUmVkYWN0UERGc1Byb3Blcmx5TGFoISEhfQ==\n[...]",
+      "lang": "bash"
+    },
+    {
+      "title": "Decode the Base64 string",
+      "text": "The odd string ends in `==`, a classic sign of Base64. Decoding it gives the flag.",
+      "code": "$ grep -oE \"[A-Za-z0-9+/]{20,}={0,2}\" extracted.txt | base64 -d",
+      "lang": "bash"
+    }
+  ],
+  "why": "The redactions were black rectangle annotations drawn after the text, not real redactions that delete it. Anything that reads the text layer (pdftotext, copy-paste) still sees Section 6. Lesson: when redacting, use a tool that removes the text, then check by extracting the text yourself.",
+  "tools": [
+    "strings",
+    "pdfimages",
+    "pdftotext",
+    "base64"
+  ],
+  "flag": "TISC{BRO!RedactPDFsProperlyLah!!!}",
+  "source_url": "https://hrithikram.hrithikramg.workers.dev/#/tisc26/level-1-redacted",
+  "added": "2026-12-12",
+  "sample": true
+}

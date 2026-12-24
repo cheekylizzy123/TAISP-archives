@@ -7,6 +7,7 @@ import streamlit as st
 
 import admin
 import admin_page
+import ctf_page
 import exhibit_page
 import gallery
 import invites
@@ -26,7 +27,7 @@ st.set_page_config(page_title=ui.APP_NAME, page_icon="🏛️", layout="wide")
 ui.global_style()
 ui.page_style()  # shared classes (top bar, cards, icons) for every page
 _page = st.query_params.get("page")
-_current = "hall" if st.query_params.get("e") else ({"hall": "hall", "teammates": "teammates", "open": "open"}.get(_page) or (None if _page else "home"))
+_current = "hall" if st.query_params.get("e") else ({"hall": "hall", "teammates": "teammates", "open": "open", "ctf": "ctf"}.get(_page) or (None if _page else "home"))
 admin.handle_toggle()  # ?admin=on / off (only when ADMIN_KEY is set)
 ui.top_bar(current=_current,
            bell_count=0 if _page == "invite-inbox" else invites.unseen_count(ownership.poster_keys()),
@@ -53,6 +54,8 @@ elif page == "hall":
     gallery.show()
 elif page == "open":
     open_page.show()
+elif page == "ctf":
+    ctf_page.show()
 elif page == "teammates":
     teammates_page.show()
 elif page == "invite-inbox":

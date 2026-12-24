@@ -186,7 +186,8 @@ def page_style():
 APP_NAME = "TAISP Archives"   # the one place the platform name is set (page title, top bar)
 ASSETS = Path(__file__).resolve().parent / "assets"
 NAV = [("Home", "./", "home"), ("Find teammates", "?page=teammates", "teammates"),
-       ("Hackathon Wins", "?page=hall", "hall"), ("Open Projects", "?page=open", "open")]
+       ("Hackathon Wins", "?page=hall", "hall"), ("Open Projects", "?page=open", "open"),
+       ("CTF Writeups", "?page=ctf", "ctf")]
 
 
 def logo_html(cls="logo"):

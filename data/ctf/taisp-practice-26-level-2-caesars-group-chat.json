@@ -1,0 +1,41 @@
+{
+  "slug": "taisp-practice-26-level-2-caesars-group-chat",
+  "competition": "TAISP Practice CTF 2026",
+  "year": 2026,
+  "level": 2,
+  "title": "Caesar's Group Chat",
+  "category": "Crypto",
+  "topics": [
+    "Caesar cipher",
+    "Brute force"
+  ],
+  "solvers": [
+    "Sample Team"
+  ],
+  "summary": "A 'secret' message used a Caesar shift, so trying all 26 shifts cracked it.",
+  "challenge": "We're given one line of scrambled text from a group chat. (Made-up challenge for the demo.)",
+  "files": [
+    "chat.txt"
+  ],
+  "steps": [
+    {
+      "title": "Spot the cipher",
+      "text": "Only letters change; the braces and underscores stay put, and the first word has the same length as `TAISP`. That points to a letter shift (Caesar cipher).",
+      "code": "$ cat chat.txt\nWDLVS{urwdwlrq_lv_qrw_hqfubswlrq}",
+      "lang": "bash"
+    },
+    {
+      "title": "Try every shift",
+      "text": "There are only 25 possible shifts, so a few lines of Python try them all and print the one that starts with `TAISP`.",
+      "code": "s = open(\"chat.txt\").read().strip()\nfor k in range(26):\n    out = \"\".join(chr((ord(c) - 65 - k) % 26 + 65) if c.isupper() else\n                  chr((ord(c) - 97 - k) % 26 + 97) if c.islower() else c for c in s)\n    if out.startswith(\"TAISP\"):\n        print(k, out)",
+      "lang": "python"
+    }
+  ],
+  "why": "A Caesar cipher has only 25 keys, so it can be brute-forced instantly. Real secrets need real encryption.",
+  "tools": [
+    "Python"
+  ],
+  "flag": "TAISP{rotation_is_not_encryption}",
+  "added": "2026-12-12",
+  "sample": true
+}

@@ -40,6 +40,9 @@ Built with Python + Streamlit. No database: everything is JSON files in `data/`.
 
 Private or broken repo links are stopped before the agent runs (with a "make it public, then Check again" message and a README-upload fallback). A run is capped at 2 minutes.
 
+### CTF Writeups
+`?page=ctf`: how TAISP scholars solved Capture The Flag challenges. Search, filter by competition and category, and open a writeup to see the challenge, the steps (code blocks with a copy button), why it worked, the tools, and links to the previous/next level. **The flag stays hidden behind a Reveal flag button.** Writeups are added by a GitHub form and a team review (see *CTF writeup submissions* below); the 3 writeups marked **Sample** are demo content.
+
 ### Admin mode (optional)
 Set `ADMIN_KEY` (see below) and an **Admin** toggle appears at the top right. When it's on:
 - **Delete** buttons on exhibits, invites, opportunities, comments and replies, each with an inline confirmation. Deleted things go to the **Trash** (`?page=trash`) and can be restored. Deleting an exhibit also makes the agent forget that repo, so submitting it again runs the agent from scratch.
@@ -106,6 +109,21 @@ To go back to free mock mode, set `USE_MOCK=true` and restart.
 4. **Deploy**. Pushing to `main` later updates the app.
 
 Good to know: the hosted app's files reset whenever it restarts or wakes from sleep, so anything submitted, posted or deleted there is temporary (what's in GitHub always comes back). The app sleeps when nobody visits for a while; open it a few minutes before a demo.
+
+---
+
+## CTF writeup submissions (GitHub)
+
+Writeups don't go through the website: teams submit them on GitHub, and every one is reviewed in a pull request before it reaches the site. Writeups are saved as files in `data/ctf/` in the repo, so they survive Streamlit Cloud restarts.
+
+1. A team opens **Issues → New issue → CTF writeup** and fills in the form (names, competition, level, title, category, link to a public GitHub repo/folder/.md file with their writeup).
+2. The **checker** (`.github/workflows/ctf-check.yml`) replies within a minute: ✅ and the `ready-for-review` label, or ❌ with what to fix and `needs-changes`. It checks the link, duplicates and obvious leaked keys.
+3. A maintainer adds the **`approved`** label (click 1). The **draft bot** (`.github/workflows/ctf-approved.yml`) checks again, turns the writeup into `data/ctf/<slug>.json` and opens a **draft pull request** with a review checklist.
+4. The team checks and edits the file in the pull request, then merges it (click 2). Streamlit Cloud redeploys and the writeup appears.
+
+**One-time setup on the repo:** create the labels `ctf-submission` and `approved`; in Settings → Actions → General tick *Allow GitHub Actions to create and approve pull requests*; optionally add an `ANTHROPIC_API_KEY` repository secret. Without the key the bot makes a simple no-AI draft (README sections become steps), which the reviewer tidies up. To show the **Submit a writeup** button, set `CTF_SUBMIT_URL` (for example `https://github.com/<owner>/TAISP-archives/issues/new?template=ctf-writeup.yml`) as an environment variable or a top-level Streamlit secret.
+
+The bots only read the text of README/.md files and never run code from a submission. The issue text reaches them as data (an environment variable), not as part of a command.
 
 ---
 
