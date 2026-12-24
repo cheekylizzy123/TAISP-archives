@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 225,
+  "title": "Larpathon",
+  "details": "Online · $500 in prizes · by Ronak Sarda",
+  "text": "🛠 Larpathon\n\n📅 submissions Dec 22, 2026 · ⏳ about 1 hour left · 📍 Online\n🌱 Beginner friendly\n👤 Ronak Sarda\n🏆 $500 in prizes\n🏷 Machine Learning/AI, Open Ended, Beginner Friendly\n🔗 https://larpathon1.devpost.com/",
+  "links": [
+    "https://larpathon1.devpost.com/"
+  ],
+  "deadline": "2026-12-22",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/225",
+  "posted_at": "2026-12-22T11:20:40+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "larpathon",
+  "sample": false,
+  "auto": true
+}

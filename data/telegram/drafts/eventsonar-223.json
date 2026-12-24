@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 223,
+  "title": "ForgeHacks December 2026",
+  "details": "Online · $30,901 in prizes · by ForgeHacks",
+  "text": "🛠 ForgeHacks December 2026\n\n📅 submissions Dec 20 - 27, 2026 · ⏳ 7 days left · 📍 Online\n🌱 Beginner friendly\n👤 ForgeHacks\n🏆 $30,901 in prizes\n🏷 Beginner Friendly, Machine Learning/AI, Social Good\n🔗 https://forgehacks-december-2026.devpost.com/",
+  "links": [
+    "https://forgehacks-december-2026.devpost.com/"
+  ],
+  "deadline": "2026-12-27",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/223",
+  "posted_at": "2026-12-20T20:40:54+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "forgehacks-december-2026",
+  "sample": false,
+  "auto": true
+}

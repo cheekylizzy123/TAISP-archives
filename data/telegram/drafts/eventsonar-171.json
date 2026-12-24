@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 171,
+  "title": "Codegeist 2026: Build with context. Ship with confidence.",
+  "details": "Build on Forge and extend Atlassian products to create connected context apps for teams. Participants develop new applications that turn connected context…",
+  "text": "🛠 Codegeist 2026: Build with context. Ship with confidence.\n\n📅 submissions Oct 27 - Dec 22, 2026 · ⏳ about 2 months left · 📍 Online\n⚡ Some experience helpful\n⏰ Dec 22, 2026 @ 12:00pm PST\n👤 Atlassian\n🏆 $120,000 in prizes\n👥 solo or teams\n🏷 Machine Learning/AI, Enterprise, Productivity\nBuild on Forge and extend Atlassian products to create connected context apps for teams. Participants develop new applications that turn connected context into powerful tools, with a prize pool of $120K available.\n🔗 https://codegeist2026.devpost.com/",
+  "links": [
+    "https://codegeist2026.devpost.com/"
+  ],
+  "deadline": "2026-12-22",
+  "difficulty": "Experienced",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/171",
+  "posted_at": "2026-10-27T22:54:46+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "codegeist-2026-build-with-context-ship-with-conf",
+  "sample": false,
+  "auto": true
+}

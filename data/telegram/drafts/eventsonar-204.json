@@ -1,0 +1,22 @@
+{
+  "channel": "eventsonar",
+  "message_id": 204,
+  "title": "Physical AI Hackathon by Hebbian Robotics & OpenAI",
+  "details": "Lorong AI @ One-North · by Brandon, Kingston Kuan, Rachael De Foe",
+  "text": "🛠 Physical AI Hackathon by Hebbian Robotics & OpenAI\n\n📅 Sun Dec 20, 9:00 AM · 📍 Lorong AI @ One-North\n⚡ Some experience helpful\n👤 Brandon, Kingston Kuan, Rachael De Foe\n🔗 https://lu.ma/8lkh4gy4",
+  "links": [
+    "https://lu.ma/8lkh4gy4"
+  ],
+  "deadline": "2026-12-20",
+  "difficulty": "Experienced",
+  "tracks": [],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/204",
+  "posted_at": "2026-12-03T18:43:34+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "physical-ai-hackathon-by-hebbian-robotics-openai",
+  "sample": false,
+  "auto": true
+}

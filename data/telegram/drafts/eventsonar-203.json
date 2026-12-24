@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 203,
+  "title": "Twilio Voice AI Hackathon",
+  "details": "Online · $30,000 in prizes · by Twilio",
+  "text": "🛠 Twilio Voice AI Hackathon\n\n📅 submissions Dec 01, 2026 - Jan 25, 2027 · ⏳ about 2 months left · 📍 Online\n⏰ Jan 25, 2027 @ 5:00pm PST\n👤 Twilio\n🏆 $30,000 in prizes\n👥 solo or teams\n🏷 Machine Learning/AI, Communication, Voice skills\n🔗 https://twilio.devpost.com/",
+  "links": [
+    "https://twilio.devpost.com/"
+  ],
+  "deadline": "2027-01-25",
+  "difficulty": "",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/203",
+  "posted_at": "2026-12-02T16:42:19+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "twilio-voice-ai-hackathon",
+  "sample": false,
+  "auto": true
+}

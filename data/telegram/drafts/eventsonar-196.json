@@ -1,0 +1,25 @@
+{
+  "channel": "eventsonar",
+  "message_id": 196,
+  "title": "Cloud9 x JetBrains: Sky's The Limit Hackathon 2026",
+  "details": "Online · $25,000 in prizes · by Cloud9",
+  "text": "🛠 Cloud9 x JetBrains: Sky's The Limit Hackathon 2026\n\n📅 submissions Nov 17, 2026 - Jan 12, 2027 · ⏳ about 2 months left · 📍 Online\n⏰ Jan 12, 2027 @ 11:00am PST\n👤 Cloud9\n🏆 $25,000 in prizes\n👥 solo or teams\n🏷 Databases, Gaming, Machine Learning/AI\n🔗 https://cloud9.devpost.com/",
+  "links": [
+    "https://cloud9.devpost.com/"
+  ],
+  "deadline": "2027-01-12",
+  "difficulty": "",
+  "tracks": [
+    "Data",
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/196",
+  "posted_at": "2026-11-18T17:56:39+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "cloud9-x-jetbrains-sky-s-the-limit-hackathon-202",
+  "sample": false,
+  "auto": true
+}

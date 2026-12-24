@@ -1,0 +1,24 @@
+{
+  "channel": "eventsonar",
+  "message_id": 163,
+  "title": "Syntax Summit",
+  "details": "Participants create projects during the hackathon period that will be evaluated on innovation and originality, language design, and technical implementation.…",
+  "text": "🛠 Syntax Summit\n\n📅 submissions Jul 18, 2026 - Jan 14, 2027 · ⏳ 3 months left · 📍 Online\n⏰ January 14, 2027 at 5:00pm PKT\n👤 Student Organization\n🏆 $0 in prizes\n👥 individuals or teams of 1-4 members\n🏷 DevOps, Machine Learning/AI, Robotic Process Automation\nParticipants create projects during the hackathon period that will be evaluated on innovation and originality, language design, and technical implementation. The specific problem statement or required technology is not clearly detailed in the provided text.\n🔗 https://syntax-summit.devpost.com/",
+  "links": [
+    "https://syntax-summit.devpost.com/"
+  ],
+  "deadline": "2027-01-14",
+  "difficulty": "",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/163",
+  "posted_at": "2026-10-21T07:27:46+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "syntax-summit",
+  "sample": false,
+  "auto": true
+}

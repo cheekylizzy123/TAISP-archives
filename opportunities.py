@@ -5,9 +5,11 @@
  closes: "YYYY-MM-DD", url, posted (ISO), source: "manual"|"telegram", telegram_post_url}
 """
 import json
-from datetime import date, datetime
+import re
+from datetime import date, datetime, timedelta
 from urllib.parse import quote
 
+from datalock import LOCK, write_json
 from exhibits import ROOT, TRACKS, norm_tracks  # noqa: F401  (TRACKS: same tag list as exhibits)
 
 OPP_DIR = ROOT / "data" / "opportunities"
@@ -66,12 +68,31 @@ def list_all():
 def list_open(today=None):
     """Not yet closed, soonest closing first (no closing date = last)."""
     today = today or date.today()
-    items = [o for o in list_all() if (_closes(o) is None or _closes(o) >= today)]
+    old = (today - timedelta(days=60)).isoformat()  # a Telegram post without a clear deadline leaves after 60 days
+    items = [o for o in list_all() if (_closes(o) >= today if _closes(o) else o.get("source") != "telegram" or o.get("posted", "") >= old)]
     return sorted(items, key=lambda o: (_closes(o) is None, _closes(o) or date.max, o.get("title", "")))
 
 
 def get(slug):
     return next((o for o in list_all() if o.get("slug") == slug), None)
+
+
+def save(o):
+    with LOCK:
+        OPP_DIR.mkdir(parents=True, exist_ok=True)
+        write_json(OPP_DIR / f"{o['slug']}.json", o, trailing_newline=True)
+
+
+def add(o):
+    """Save a new opportunity under a free slug made from its title. Returns it with the slug."""
+    base = re.sub(r"[^a-z0-9]+", "-", o["title"].lower()).strip("-")[:48] or "opportunity"
+    with LOCK:
+        slug, i = base, 2
+        while (OPP_DIR / f"{slug}.json").exists():
+            slug, i = f"{base}-{i}", i + 1
+        o = {"slug": slug} | o
+        save(o)
+    return o
 
 
 def closes_label(o):

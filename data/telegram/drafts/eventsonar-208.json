@@ -1,0 +1,23 @@
+{
+  "channel": "eventsonar",
+  "message_id": 208,
+  "title": "AI OpenBuild",
+  "details": "Build a project where AI plays a meaningful role, using existing models, APIs, libraries, and datasets as allowed. Participants must clearly credit all…",
+  "text": "🛠 AI OpenBuild\n\n📅 submissions Nov 05 - Dec 10, 2026 · ⏳ 3 days left · 📍 Online\n🌱 Beginner friendly\n⏰ Dec 10, 2026 @ 11:45pm EST\n👤 AI OpenBuild\n🏆 $150 in prizes\n👥 solo or teams up to 5\n🏷 Beginner Friendly, Machine Learning/AI, Open Ended\nBuild a project where AI plays a meaningful role, using existing models, APIs, libraries, and datasets as allowed. Participants must clearly credit all sources, disclose AI-generated components, and explain their own work completed during the event.\n🔗 https://ai-openbuild.devpost.com/",
+  "links": [
+    "https://ai-openbuild.devpost.com/"
+  ],
+  "deadline": "2026-12-10",
+  "difficulty": "Beginner-friendly",
+  "tracks": [
+    "AI/ML"
+  ],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/208",
+  "posted_at": "2026-12-08T07:33:08+00:00",
+  "edited_at": "",
+  "status": "closed",
+  "slug": "",
+  "sample": false
+}

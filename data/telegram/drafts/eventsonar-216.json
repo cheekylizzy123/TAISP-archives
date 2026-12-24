@@ -1,0 +1,22 @@
+{
+  "channel": "eventsonar",
+  "message_id": 216,
+  "title": "Syntax Hacks 2026",
+  "details": "Participants build any project and submit it with a project description, website or live link, and public code link with README. Libraries, APIs, templates,…",
+  "text": "🛠 Syntax Hacks 2026\n\n📅 submissions Dec 14, 2026 - Jan 17, 2027 · ⏳ about 1 month left · 📍 Online\n⏰ submissions due Jan 17, 2027 @ 5:00pm EST\n👤 Syntax Hacks Team\n🏆 $9,420 in prizes\n🏷 Open Ended\nParticipants build any project and submit it with a project description, website or live link, and public code link with README. Libraries, APIs, templates, open-source code, and AI tools are allowed but must be named in the description.\n🔗 https://syntax-hacks-2026.devpost.com/",
+  "links": [
+    "https://syntax-hacks-2026.devpost.com/"
+  ],
+  "deadline": "2027-01-17",
+  "difficulty": "",
+  "tracks": [],
+  "kind": "External",
+  "event": true,
+  "post_url": "https://t.me/EventSonar/216",
+  "posted_at": "2026-12-15T16:58:55+00:00",
+  "edited_at": "",
+  "status": "published",
+  "slug": "syntax-hacks-2026",
+  "sample": false,
+  "auto": true
+}
